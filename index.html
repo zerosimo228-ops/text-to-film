@@ -877,6 +877,90 @@ function blinkAt(t, seed) {
 }
 
 
+// ---- tts.js ----
+// Automatic Arabic voice, generated inside the page.
+// eSpeak-NG compiled to WebAssembly (GPL-3.0), loaded from a free CDN on first use,
+// then cached by the browser. No account, no key, no server, works offline afterwards.
+// It sounds robotic on purpose and the UI says so: the better path is the person's
+// own recording or an uploaded audio file, which sits right next to it.
+
+const CDN = 'https://cdn.jsdelivr.net/npm/@echogarden/espeak-ng-emscripten@0.3.5/';
+const SAMPLE_RATE = 22050;
+
+let enginePromise = null;
+let busy = Promise.resolve();
+
+function engineReady() {
+  return !!enginePromise;
+}
+
+function ensureEngine(onStatus) {
+  if (enginePromise) return enginePromise;
+  enginePromise = (async () => {
+    onStatus?.('بنحمّل محرك الصوت... أول مرة بس، وبعدها بيتحفظ على الجهاز');
+    const mod = await import(/* @vite-ignore */ CDN + 'espeak-ng.js');
+    const factory = mod.default || mod;
+    const esp = await factory({ locateFile: (f) => CDN + f });
+    const worker = new esp.eSpeakNGWorker();
+    worker.set_voice('ar');
+    return { esp, worker };
+  })();
+  return enginePromise;
+}
+
+function encodeWav(int16) {
+  const dataLen = int16.length * 2;
+  const buf = new ArrayBuffer(44 + dataLen);
+  const v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + dataLen, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, SAMPLE_RATE, true); v.setUint32(28, SAMPLE_RATE * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data');
+  v.setUint32(40, dataLen, true);
+  for (let i = 0; i < int16.length; i++) v.setInt16(44 + i * 2, int16[i], true);
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+// Synthesize one line to a WAV blob. pitch: 1 = normal, lower = deeper.
+function synthLine(text, { pitch = 1, rate = 1 } = {}) {
+  const run = async () => {
+    const { worker } = await ensureEngine();
+    try { worker.set_voice('ar'); } catch (e) {}
+    try { worker.set_pitch(Math.max(0, Math.min(99, Math.round(50 * pitch)))); } catch (e) {}
+    try { worker.set_rate(Math.max(80, Math.min(300, Math.round(175 * rate)))); } catch (e) {}
+    const chunks = [];
+    await new Promise((resolve, reject) => {
+      let idle = null;
+      const finish = () => { if (idle) clearTimeout(idle); idle = null; resolve(); };
+      try {
+        worker.synthesize(String(text), (data) => {
+          if (data && data.length) chunks.push(new Int16Array(data));
+          if (idle) clearTimeout(idle);
+          idle = setTimeout(finish, 400);
+        });
+      } catch (e) {
+        return reject(e);
+      }
+      idle = setTimeout(finish, 6000);
+    });
+    const total = chunks.reduce((a, c) => a + c.length, 0);
+    if (!total) throw new Error('محرك الصوت مرجّعش صوت');
+    const all = new Int16Array(total);
+    let o = 0;
+    for (const c of chunks) { all.set(c, o); o += c.length; }
+    return encodeWav(all);
+  };
+  const p = busy.then(run, run);
+  busy = p.catch(() => {});
+  return p;
+}
+
+function durationOfWav(blob) {
+  return Math.max(0, (blob.size - 44) / 2 / SAMPLE_RATE);
+}
+
+
 // ---- render.js ----
 // The film engine: draws every line on a canvas and records it, with the voice
 // of each line mixed in, into one video file. Everything runs in the page.
@@ -1531,6 +1615,7 @@ function stopLive() {
 
 
 
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const screenEl = () => $('#screen');
 const stageCanvas = document.getElementById('stage');
@@ -1839,6 +1924,7 @@ function lineRow(scene, si, li) {
         <label class="ghost small filebtn">⬆️ ارفع
           <input type="file" accept="audio/*" hidden data-role="lineaudio">
         </label>
+        <button class="ghost small" data-act="quick">🔊 الصوت السريع</button>
         <span class="chip ${ln.audioAssetId ? 'ok' : ''}" data-role="linemeta">${meta}</span>
       </div>
     </div>`;
@@ -1860,6 +1946,8 @@ function showScenes() {
     ${banner}
     <button class="primary" id="genAllBtn">${ready ? 'كمّل صور المشاهد الباقية' : 'ولّد صور كل المشاهد'}</button>
     <p class="hint" id="genStatus" style="margin:0"></p>
+    <button class="ghost" id="voiceAllBtn">🔊 ولّد كل الأصوات (سريع، روبوتي)</button>
+    <p class="hint" style="margin:0">الصوت السريع بيتولّد على جهازك، مجاني ومن غير حساب، وصوته روبوتي. الصوت الأحسن: سجّل صوتك أو ارفع ملف لكل سطر.</p>
     <div id="sceneList" style="display:flex;flex-direction:column;gap:12px">
       ${p.scenes.map((s, i) => `
         <div class="card scene" data-scene="${i}" id="scene-${i}">
@@ -1905,6 +1993,7 @@ function showScenes() {
     if (act === 'gen') genImageFor(si);
     if (act === 'preview') doPreview(si);
     if (act === 'rec-line' && li >= 0) recordLine(si, li, btn);
+    if (act === 'quick' && li >= 0) quickVoiceLine(si, li, btn);
     if (act === 'rec-all') recordWholeScene(si);
   };
   list.onchange = async (ev) => {
@@ -1924,6 +2013,7 @@ function showScenes() {
     if (!pending.length) return toast('كل المشاهد عندها صور');
     pending.forEach((i) => genImageFor(i));
   };
+  $('#voiceAllBtn').onclick = quickVoiceAll;
   $('#toRenderBtn').onclick = showRender;
   $('#backToScriptBtn').onclick = showScript;
   $('#liveBtn').onclick = async () => {
@@ -2104,6 +2194,60 @@ async function recordWholeScene(si) {
   await recordLine(si, idx, btn);
 }
 
+async function quickVoiceLine(si, li, btn) {
+  const p = S.project;
+  const ln = sceneLines(p.scenes[si])[li];
+  if (!ln) return;
+  const old = btn ? btn.textContent : '';
+  if (btn) btn.textContent = '... بينطق';
+  try {
+    await ensureEngine((msg) => toast(msg));
+    const char = (p.characters || []).find((c) => c.id === ln.speaker || c.name === ln.speaker);
+    const pitch = char && char.pitch ? Number(char.pitch) : 1;
+    const wav = await synthLine(ln.text, { pitch });
+    await setLineAudio(si, li, wav, 'engine');
+  } catch (e) {
+    toast('الصوت السريع وقف: ' + e.message, true);
+  } finally {
+    if (btn) btn.textContent = old || '🔊 الصوت السريع';
+  }
+}
+
+async function quickVoiceAll() {
+  const p = S.project;
+  if (S.voiceBusy) return toast('فيه توليد صوت شغال');
+  S.voiceBusy = true;
+  const btn = $('#voiceAllBtn');
+  try {
+    await ensureEngine((msg) => toast(msg));
+    let done = 0;
+    const jobs = [];
+    p.scenes.forEach((sc, si) => sceneLines(sc).forEach((ln, li) => {
+      if (!ln.audioAssetId || ln.audioSource !== 'engine') jobs.push([si, li]);
+    }));
+    for (const [si, li] of jobs) {
+      const ln = sceneLines(p.scenes[si])[li];
+      const char = (p.characters || []).find((c) => c.id === ln.speaker || c.name === ln.speaker);
+      const wav = await synthLine(ln.text, { pitch: char && char.pitch ? Number(char.pitch) : 1 });
+      const id = uid('aud');
+      await putAsset(id, wav, { type: 'audio/wav', engine: true });
+      if (ln.audioAssetId) await deleteAsset(ln.audioAssetId);
+      ln.audioAssetId = id;
+      ln.audioSource = 'engine';
+      ln.audioDuration = durationOfWav(wav);
+      done++;
+      if (btn) btn.textContent = `🔊 بينطق... ${done}/${jobs.length}`;
+    }
+    await saveNow();
+    toast('الصوت اتولّد لـ ' + done + ' سطر');
+    showScenes();
+  } catch (e) {
+    toast('توليد الصوت وقف: ' + e.message, true);
+  } finally {
+    S.voiceBusy = false;
+  }
+}
+
 async function doPreview(index) {
   toast('معاينة المشهد...');
   await previewScene({ project: S.project, sceneIndex: index, quality: S.project.quality, canvas: stageCanvas });
@@ -2135,7 +2279,7 @@ function showRender() {
       <div class="row"><span class="grow">مدة الفيلم</span><strong class="mono">${formatTime(total)}</strong></div>
       <div class="row"><span class="grow">وقت التصدير المتوقع</span><strong class="mono">${formatTime(total)}</strong></div>
       <p class="hint">التصدير بيسجّل الفيلم زي ما هو بيتعرض، فبياخد وقت الفيلم نفسه تقريباً. سيب الشاشة مفتوحة.</p>
-      <p class="hint">صوت الجهاز في المعاينة مش بينزل في الملف. عشان الفيلم ينزل بصوت: سجّل سطورك أو ارفع ملف صوت لكل سطر.</p>
+      <p class="hint">عشان الفيلم ينزل بصوت: ولّد الصوت السريع، أو سجّل سطورك، أو ارفع ملف صوت لكل سطر.</p>
       ${noImg ? `<p class="hint" style="color:var(--warn)">فيه ${noImg} مشهد بدون صورة، هيتحسب بخلفية سادة.</p>` : ''}
       ${noAud ? `<p class="hint" style="color:var(--warn)">فيه ${noAud} مشهد بدون صوت.</p>` : ''}
     </div>
