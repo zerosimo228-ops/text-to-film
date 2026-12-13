@@ -1,0 +1,2353 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c11">
+<title>فيلم من سكريبت</title>
+<style>
+
+
+
+:root {
+  --bg: #0a0c11;
+  --panel: #14171f;
+  --panel-2: #1b1f2a;
+  --line: #262b38;
+  --text: #eef1f7;
+  --muted: #98a0b3;
+  --accent: #ffcf5c;
+  --accent-ink: #241c00;
+  --ok: #4ad295;
+  --warn: #ffb454;
+  --err: #ff6b6b;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  overscroll-behavior-y: none;
+}
+
+#app {
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  background: linear-gradient(180deg, rgba(10, 12, 17, 0.98), rgba(10, 12, 17, 0.86));
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(38, 43, 56, 0.6);
+}
+.topbar .titles { flex: 1; min-width: 0; }
+.topbar h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: 0.2px; }
+.topbar .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.icon-btn:active { background: var(--panel-2); }
+.icon-btn[hidden] { display: none; }
+
+main { flex: 1; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+h2 { font-size: 15px; margin: 0 0 6px; font-weight: 700; }
+p.hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+
+button.primary, button.ghost, button.danger {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 14px;
+  padding: 13px 16px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  width: 100%;
+}
+button.primary, a.primary { background: var(--accent); color: var(--accent-ink); }
+a.primary { display: block; text-align: center; text-decoration: none; padding: 13px 16px; border-radius: 14px; font-weight: 700; }
+button.primary:disabled { background: #3a3b36; color: #7c7f74; cursor: default; }
+button.ghost { background: var(--panel-2); color: var(--text); border-color: var(--line); }
+button.danger { background: transparent; color: var(--err); border-color: #4a2530; }
+button.small { width: auto; padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+
+.row { display: flex; gap: 10px; align-items: center; }
+.row.wrap { flex-wrap: wrap; }
+.grow { flex: 1; }
+
+textarea, input[type="text"] {
+  width: 100%;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  resize: vertical;
+}
+textarea:focus, input:focus { outline: 2px solid rgba(255, 207, 92, 0.35); outline-offset: 1px; }
+textarea.script { min-height: 220px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.chip.ok { color: var(--ok); border-color: #1f4a38; background: #10201a; }
+.chip.warn { color: var(--warn); border-color: #4a3a1f; background: #211a10; }
+.chip.err { color: var(--err); border-color: #4a2530; background: #201114; }
+
+.projects { display: flex; flex-direction: column; gap: 10px; }
+.project-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.project-item .thumb {
+  width: 64px; height: 44px; border-radius: 8px; object-fit: cover;
+  background: #0f1218; flex: 0 0 64px;
+}
+.project-item .meta { flex: 1; min-width: 0; }
+.project-item .meta strong { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-item .meta span { font-size: 12px; color: var(--muted); }
+
+.scene { display: flex; flex-direction: column; gap: 10px; }
+.scene-head { display: flex; align-items: center; gap: 8px; }
+.scene-head .num {
+  width: 26px; height: 26px; flex: 0 0 26px; border-radius: 8px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--accent);
+}
+.scene-thumb {
+  width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; object-fit: cover;
+  background: #0f1218 center/cover no-repeat;
+  border: 1px solid var(--line);
+  display: grid; place-items: center;
+  color: var(--muted); font-size: 13px; text-align: center; padding: 10px;
+}
+label.field { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+label.field input, label.field textarea { font-size: 14px; padding: 9px 10px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.q-card {
+  display: flex; gap: 10px; align-items: center;
+  padding: 12px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--panel); cursor: pointer;
+}
+.q-card.active { border-color: var(--accent); background: #1c1a12; }
+.q-card .q-main { flex: 1; }
+.q-card strong { display: block; font-size: 15px; }
+.q-card span { font-size: 12px; color: var(--muted); }
+.q-card .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); flex: 0 0 18px; }
+.q-card.active .dot { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 45%, transparent 50%); }
+
+.progress {
+  height: 8px; border-radius: 999px; background: var(--panel-2); overflow: hidden;
+  border: 1px solid var(--line);
+}
+.progress > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #ffcf5c, #ff9d5c); transition: width 0.2s linear; }
+
+.stage {
+  width: 100%; max-width: 560px; border-radius: 14px; border: 1px solid var(--line);
+  background: #000; display: none; margin: 0 auto;
+}
+.stage.show { display: block; }
+video.preview { width: 100%; border-radius: 14px; border: 1px solid var(--line); background: #000; }
+
+.toast {
+  position: fixed; inset-inline: 16px; bottom: 22px; z-index: 60;
+  background: #232833; color: var(--text); border: 1px solid var(--line);
+  padding: 11px 14px; border-radius: 12px; font-size: 14px; text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+.toast.err { border-color: #4a2530; color: #ffc9c9; }
+
+.sheet {
+  position: fixed; inset: 0; z-index: 50; background: rgba(4, 6, 10, 0.72);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet[hidden] { display: none; }
+.sheet-inner {
+  width: 100%; max-width: 560px; background: var(--panel);
+  border-radius: 18px 18px 0 0; padding: 16px; max-height: 82dvh; overflow: auto;
+  border-top: 1px solid var(--line);
+}
+.sheet h3 { margin: 0 0 10px; font-size: 16px; }
+.menu-item {
+  display: block; width: 100%; text-align: right; font-family: inherit; font-size: 15px;
+  background: transparent; border: 0; color: var(--text); padding: 12px 4px;
+  border-bottom: 1px solid var(--line); cursor: pointer;
+}
+.menu-item:last-child { border-bottom: 0; }
+.menu-item.danger { color: var(--err); }
+
+.banner {
+  background: #1a1a10; border: 1px solid #4a3a1f; color: #ffe6b0;
+  border-radius: 12px; padding: 10px 12px; font-size: 13px;
+}
+.empty { text-align: center; color: var(--muted); padding: 26px 10px; font-size: 14px; }
+.mono { font-variant-numeric: tabular-nums; }
+.rec-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--err); display: inline-block; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: 0.25; } }
+
+.lines { display: flex; flex-direction: column; gap: 8px; }
+.line { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; }
+.line-head { display: flex; gap: 8px; align-items: flex-start; }
+.line-text { font-size: 13.5px; line-height: 1.5; color: var(--text); flex: 1; }
+.chip.spk { color: var(--accent); border-color: #4a3a1f; background: #211a10; flex: 0 0 auto; }
+.chip.spk.narr { color: var(--muted); border-color: var(--line); background: var(--panel); }
+label.filebtn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <button id="backBtn" class="icon-btn" aria-label="رجوع" hidden>‹</button>
+    <div class="titles">
+      <h1 id="topTitle">فيلم من سكريبت</h1>
+      <p id="topSub" class="sub"></p>
+    </div>
+    <button id="menuBtn" class="icon-btn" aria-label="المزيد">⋯</button>
+  </header>
+  <main id="screen"></main>
+  <div id="sheet" class="sheet" hidden><div class="sheet-inner" id="sheetInner"></div></div>
+</div>
+<div id="toast" class="toast" hidden></div>
+<canvas id="stage" class="stage" width="1280" height="720"></canvas>
+<script type="module">
+
+// ---- db.js ----
+// IndexedDB storage: projects + binary assets (images, audio, exported film).
+const DB_NAME = 't2f';
+const DB_VER = 1;
+let dbp = null;
+
+function open() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('projects')) db.createObjectStore('projects', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets', { keyPath: 'id' });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function db() {
+  if (!dbp) dbp = await open();
+  return dbp;
+}
+
+function reqP(req) {
+  return new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function putProject(project) {
+  const d = await db();
+  project.updatedAt = Date.now();
+  await reqP(d.transaction('projects', 'readwrite').objectStore('projects').put(project));
+  return project;
+}
+
+async function getProject(id) {
+  const d = await db();
+  return await reqP(d.transaction('projects', 'readonly').objectStore('projects').get(id));
+}
+
+async function listProjects() {
+  const d = await db();
+  const all = await reqP(d.transaction('projects', 'readonly').objectStore('projects').getAll());
+  return all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+}
+
+async function deleteProject(id) {
+  const d = await db();
+  const p = await getProject(id);
+  const ids = [];
+  if (p) {
+    for (const s of p.scenes || []) {
+      if (s.imageAssetId) ids.push(s.imageAssetId);
+      if (s.audioAssetId) ids.push(s.audioAssetId);
+    }
+    if (p.filmAssetId) ids.push(p.filmAssetId);
+  }
+  const tx = d.transaction(['projects', 'assets'], 'readwrite');
+  tx.objectStore('projects').delete(id);
+  for (const a of ids) tx.objectStore('assets').delete(a);
+  await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+}
+
+async function putAsset(id, blob, meta = {}) {
+  const d = await db();
+  await reqP(d.transaction('assets', 'readwrite').objectStore('assets').put({ id, blob, ...meta, at: Date.now() }));
+  return id;
+}
+
+async function getAsset(id) {
+  if (!id) return null;
+  const d = await db();
+  const row = await reqP(d.transaction('assets', 'readonly').objectStore('assets').get(id));
+  return row ? row.blob : null;
+}
+
+async function assetMeta(id) {
+  if (!id) return null;
+  const d = await db();
+  const row = await reqP(d.transaction('assets', 'readonly').objectStore('assets').get(id));
+  return row || null;
+}
+
+async function deleteAsset(id) {
+  if (!id) return;
+  const d = await db();
+  await reqP(d.transaction('assets', 'readwrite').objectStore('assets').delete(id));
+}
+
+async function usage() {
+  try {
+    if (navigator.storage && navigator.storage.estimate) {
+      const e = await navigator.storage.estimate();
+      return { used: e.usage || 0, quota: e.quota || 0 };
+    }
+  } catch (e) {}
+  return null;
+}
+
+function uid(prefix = 'x') {
+  return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+}
+
+
+// ---- split.js ----
+// Split a pasted script into scenes.
+// Rules: a blank line starts a new scene; a line that looks like a scene marker also starts one.
+
+const MARKER = /^\s*(?:مشهد|scene|المشهد)\s*[:\-–]?\s*(\d+|[٠-٩]+)?\s*[:\-–.]?\s*/i;
+
+function splitByParagraphs(text) {
+  const raw = String(text || '').replace(/\r/g, '').trim();
+  if (!raw) return [];
+  const out = [];
+  for (const block of raw.split(/\n\s*\n+/)) {
+    const lines = block.split('\n');
+    let current = [];
+    for (const line of lines) {
+      if (MARKER.test(line) && current.join(' ').trim()) {
+        out.push(current.join('\n').trim());
+        current = [];
+      }
+      current.push(line);
+    }
+    if (current.join(' ').trim()) out.push(current.join('\n').trim());
+  }
+  return out.map(cleanScene).filter(Boolean);
+}
+
+function splitBySentences(text, maxChars = 220) {
+  const raw = String(text || '').replace(/\r/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!raw) return [];
+  const parts = raw.split(/(?<=[.!؟?])\s+/).filter(Boolean);
+  const out = [];
+  let buf = '';
+  for (const p of parts) {
+    if (buf && (buf + ' ' + p).length > maxChars) {
+      out.push(buf.trim());
+      buf = p;
+    } else {
+      buf = buf ? buf + ' ' + p : p;
+    }
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out.map(cleanScene).filter(Boolean);
+}
+
+function cleanScene(s) {
+  // keep the line breaks: a line inside a scene is one spoken line
+  return String(s || '')
+    .split('\n')
+    .map((l) => l.replace(MARKER, '').replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n')
+    .trim();
+}
+
+function countWords(text) {
+  return String(text || '').trim().split(/\s+/).filter(Boolean).length;
+}
+
+// Rough spoken length for a scene with no recording yet: ~2.6 Arabic words per second.
+function estimateDuration(text) {
+  const w = countWords(text);
+  return Math.max(3, Math.min(30, Math.round(w / 2.6 + 1.2)));
+}
+
+// Split a scene block into spoken lines: "اسم: نص" becomes a character line,
+// anything else is narration.
+function parseLines(block) {
+  const raw = String(block || '').replace(/\r/g, '');
+  const out = [];
+  for (const chunk of raw.split('\n')) {
+    const line = chunk.trim();
+    if (!line) continue;
+    const m = line.match(/^([^:：\n]{1,24})\s*[:：]\s*(.+)$/);
+    if (m && m[2].trim().length > 1) {
+      out.push({ speaker: m[1].trim(), text: m[2].trim() });
+    } else {
+      out.push({ speaker: 'narrator', text: line });
+    }
+  }
+  if (!out.length) out.push({ speaker: 'narrator', text: String(block || '').trim() });
+  return out;
+}
+
+
+// ---- imagegen.js ----
+// Free, no-key image generation through Pollinations, with the free tier's limits respected
+// and an honest status for the UI.
+//
+// Measured limits (December 2026, anonymous free tier):
+//   - one image at a time, at least 45 seconds apart per IP address
+//   - beyond that: HTTP 402 with a Retry-After header
+//   - images come back at most 768x768 in area (1024x576 for 16:9) and carry a small logo
+
+const IMAGE_API = 'https://image.pollinations.ai/prompt/';
+const TEXT_API = 'https://text.pollinations.ai/openai';
+const MIN_GAP_MS = 46000;
+const IMAGE_W = 1024;
+const IMAGE_H = 576;
+
+const STYLES = {
+  photo: 'photorealistic cinematic photograph, natural lighting, 35mm lens, shallow depth of field, film grain, high detail',
+  drama: 'cinematic film still, dramatic lighting, deep shadows, muted colours, 35mm, realistic',
+  warm: 'photorealistic warm cinematic still, golden hour light, soft haze, 35mm, realistic',
+};
+
+let imageNextAt = 0;
+let textNextAt = 0;
+
+function styleNames() {
+  return Object.keys(STYLES);
+}
+
+function buildPrompt(scene, styleKey, characters) {
+  const base = (scene.promptEn || '').trim() || (scene.text || '').trim();
+  const parts = [base];
+  const cast = (characters || []).filter((c) => (scene.charIds || []).includes(c.id) && c.look);
+  if (cast.length) parts.push(cast.map((c) => `${c.name}: ${c.look}`).join('; '));
+  parts.push(STYLES[styleKey] || STYLES.photo);
+  parts.push('no text, no watermark, no captions');
+  return parts.filter(Boolean).join('. ');
+}
+
+function imageCooldownSeconds() {
+  return Math.max(0, Math.ceil((imageNextAt - Date.now()) / 1000));
+}
+
+function textCooldownSeconds() {
+  return Math.max(0, Math.ceil((textNextAt - Date.now()) / 1000));
+}
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function waitTurn(kind) {
+  if (kind === 'image') {
+    const wait = imageNextAt - Date.now();
+    if (wait > 0) await sleep(wait);
+  } else {
+    const wait = textNextAt - Date.now();
+    if (wait > 0) await sleep(wait);
+  }
+}
+
+class RateLimited extends Error {
+  constructor(seconds) {
+    super('rate limited, retry in ' + seconds + 's');
+    this.seconds = seconds;
+  }
+}
+
+// Generate one image. Waits its turn in the free queue, retries once on 402.
+async function generateImage({ prompt, seed, onWait }) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (imageCooldownSeconds() > 0 && onWait) onWait(imageCooldownSeconds());
+    await waitTurn('image');
+    const url =
+      IMAGE_API +
+      encodeURIComponent(prompt) +
+      `?width=${IMAGE_W}&height=${IMAGE_H}&seed=${seed}` +
+      `&nologo=true&model=sana&_=${Date.now()}`;
+    let res;
+    const ctrl = new AbortController();
+    const killer = setTimeout(() => ctrl.abort(), 100000);
+    try {
+      res = await fetch(url, { mode: 'cors', cache: 'no-store', signal: ctrl.signal });
+    } catch (e) {
+      // the free tier sometimes holds the request in its queue instead of answering;
+      // give the slot back and try again rather than leaving a card hanging
+      if (attempt < 2) {
+        imageNextAt = Date.now() + 12000;
+        continue;
+      }
+      throw new Error('خدمة الصور ماردتش (' + e.message + ')');
+    } finally {
+      clearTimeout(killer);
+    }
+    if (res.status === 402 || res.status === 429) {
+      const ra = Number(res.headers.get('Retry-After') || 45);
+      imageNextAt = Date.now() + (ra + 1) * 1000;
+      if (attempt === 2) throw new RateLimited(ra);
+      continue;
+    }
+    if (!res.ok) throw new Error('خدمة الصور رجّعت خطأ ' + res.status);
+    const blob = await res.blob();
+    if (!blob.size) throw new Error('خدمة الصور رجّعت ملف فاضي');
+    if (!/^image\//.test(blob.type)) throw new Error('الرد مش صورة (' + blob.type + ')');
+    imageNextAt = Date.now() + MIN_GAP_MS;
+    return { blob, seed, prompt };
+  }
+  throw new Error('خدمة الصور مش متاحة دلوقتي');
+}
+
+// Ask the free text model to turn Arabic scene text into short English photo prompts.
+// One request for the whole project, cached on the project afterwards.
+async function translatePrompts(texts) {
+  await waitTurn('text');
+  const list = texts.map((t, i) => `${i + 1}. ${t}`).join('\n');
+  const body = {
+    model: 'openai-fast',
+    messages: [
+      {
+        role: 'system',
+        content:
+          'You convert Arabic film scene descriptions into English prompts for a photorealistic image generator. ' +
+          'Each prompt must be one sentence, 25-45 words, describing only what a camera would see: place, people, action, light, mood. ' +
+          'No dialogue, no subtitles, no text in the image. Reply with a JSON array of strings and nothing else.',
+      },
+      { role: 'user', content: list },
+    ],
+  };
+  const res = await fetch(TEXT_API, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  textNextAt = Date.now() + MIN_GAP_MS;
+  if (res.status === 402 || res.status === 429) {
+    const ra = Number(res.headers.get('Retry-After') || 45);
+    throw new RateLimited(ra);
+  }
+  if (!res.ok) throw new Error('خدمة النص رجّعت خطأ ' + res.status);
+  const data = await res.json();
+  const content = data?.choices?.[0]?.message?.content || '';
+  const arr = parseJsonArray(content);
+  if (!arr || arr.length !== texts.length) throw new Error('رد غير متوقع من خدمة النص');
+  return arr.map((s) => String(s).trim());
+}
+
+function parseJsonArray(text) {
+  const tryParse = (s) => {
+    try {
+      const v = JSON.parse(s);
+      return Array.isArray(v) ? v.map(String) : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  const direct = tryParse(text.trim());
+  if (direct) return direct;
+  const start = text.indexOf('[');
+  const end = text.lastIndexOf(']');
+  if (start >= 0 && end > start) {
+    const inner = tryParse(text.slice(start, end + 1));
+    if (inner) return inner;
+  }
+  return null;
+}
+
+
+// ---- avatar.js ----
+// Drawn, talking characters. No photos, no AI: a face built from shapes whose mouth
+// is driven by the actual audio of the line being spoken.
+
+const SKINS = ['#f2c9a8', '#e8b48c', '#d99b6c', '#b9794c', '#8d5524', '#f6d7bd'];
+const HAIRS = ['#1b1512', '#2e2119', '#4a2f1b', '#141a22', '#3d2b2b', '#5a3a22'];
+const SHIRTS = ['#2f5d8a', '#7a3b52', '#3f6b4a', '#5b4a8a', '#8a5a2f', '#2b4a5a'];
+const ACCENTS = ['#ffcf5c', '#7fd1c1', '#f39b9b', '#a8b8ff', '#ffb454'];
+
+function hash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < String(str).length; i++) {
+    h ^= String(str).charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+function paletteFor(character) {
+  const key = (character && (character.name || character.id)) || 'x';
+  const h = hash(key);
+  return {
+    skin: SKINS[h % SKINS.length],
+    hair: HAIRS[(h >> 3) % HAIRS.length],
+    shirt: SHIRTS[(h >> 6) % SHIRTS.length],
+    accent: ACCENTS[(h >> 9) % ACCENTS.length],
+    seed: (h % 1000) / 1000,
+  };
+}
+
+function shade(hex, amount) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.max(0, Math.min(255, ((n >> 16) & 255) + amount));
+  const g = Math.max(0, Math.min(255, ((n >> 8) & 255) + amount));
+  const b = Math.max(0, Math.min(255, (n & 255) + amount));
+  return `rgb(${r},${g},${b})`;
+}
+
+function ellipse(ctx, x, y, rx, ry, rot = 0) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), rot, 0, Math.PI * 2);
+}
+
+// Draw one character bust with a mouth driven by `mouth` = { open, round, width }
+function drawCharacter(ctx, W, H, opts) {
+  const {
+    character,
+    t,             // seconds since this line started
+    lineTime,      // seconds into the line audio
+    mouthOpen,     // 0..1
+    mouthRound,    // 0..1
+    blink,         // 0..1 (1 = closed)
+    pushIn = 0,    // 0..1 camera push
+    mood = 0,      // -1..1 (brows)
+  } = opts;
+  const pal = paletteFor(character);
+  const s = pal.seed;
+
+  const R = H * 0.26 * (1 + 0.045 * pushIn);
+  const cx = W / 2 + (opts.xShift || 0) + Math.sin(t * 1.05 + s * 6) * R * 0.035;
+  const cy = H * 0.44 + Math.sin(t * 0.72 + s * 4) * R * 0.022 + (opts.mouthOpen || 0) * R * 0.012;
+  const rot = Math.sin(t * 0.9 + s * 5) * 0.028;
+
+  // ---- body ----
+  const shoulderY = cy + R * 1.02;
+  ctx.fillStyle = pal.shirt;
+  ctx.beginPath();
+  ctx.moveTo(cx - R * 1.5, H + R * 0.1);
+  ctx.quadraticCurveTo(cx - R * 1.2, shoulderY + R * 0.1, cx - R * 0.55, shoulderY - R * 0.08);
+  ctx.lineTo(cx + R * 0.55, shoulderY - R * 0.08);
+  ctx.quadraticCurveTo(cx + R * 1.2, shoulderY + R * 0.1, cx + R * 1.5, H + R * 0.1);
+  ctx.closePath();
+  ctx.fill();
+  // collar
+  ctx.fillStyle = shade(pal.shirt, 22);
+  ctx.beginPath();
+  ctx.moveTo(cx - R * 0.34, shoulderY - R * 0.1);
+  ctx.lineTo(cx, shoulderY + R * 0.34);
+  ctx.lineTo(cx + R * 0.34, shoulderY - R * 0.1);
+  ctx.closePath();
+  ctx.fill();
+
+  // ---- neck ----
+  ctx.fillStyle = shade(pal.skin, -18);
+  ctx.beginPath();
+  ctx.roundRect ? ctx.roundRect(cx - R * 0.2, cy + R * 0.6, R * 0.4, R * 0.55, R * 0.1) : ctx.rect(cx - R * 0.2, cy + R * 0.6, R * 0.4, R * 0.55);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.translate(-cx, -cy);
+
+  // ---- head ----
+  const rx = R * 0.92;
+  const ry = R;
+  ctx.fillStyle = pal.skin;
+  ellipse(ctx, cx, cy, rx, ry);
+  ctx.fill();
+
+  // ears
+  ctx.fillStyle = shade(pal.skin, -10);
+  ellipse(ctx, cx - rx * 0.98, cy + ry * 0.06, R * 0.1, R * 0.15);
+  ctx.fill();
+  ellipse(ctx, cx + rx * 0.98, cy + ry * 0.06, R * 0.1, R * 0.15);
+  ctx.fill();
+
+  // hair: cap + fringe
+  ctx.fillStyle = pal.hair;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - ry * 0.22, rx * 1.02, ry * 0.82, 0, Math.PI * 1.02, Math.PI * 1.98);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx - rx * 0.95, cy - ry * 0.3);
+  ctx.quadraticCurveTo(cx - rx * 0.35, cy - ry * 0.78, cx + rx * 0.55, cy - ry * 0.5);
+  ctx.quadraticCurveTo(cx + rx * 0.1, cy - ry * 0.42, cx - rx * 0.95, cy - ry * 0.3);
+  ctx.fill();
+
+  // ---- eyes ----
+  const eyeY = cy - ry * 0.1;
+  const eyeX = rx * 0.42;
+  const eyeRx = R * 0.185;
+  const eyeRy = R * 0.145;
+  const look = Math.sin(t * 0.45 + s * 9) * R * 0.02;
+  for (const side of [-1, 1]) {
+    const ex = cx + side * eyeX + look;
+    ctx.fillStyle = '#fbfbfd';
+    ellipse(ctx, ex, eyeY, eyeRx, eyeRy);
+    ctx.fill();
+    ctx.fillStyle = '#2a2a33';
+    ellipse(ctx, ex + side * eyeRx * 0.05, eyeY + eyeRy * 0.05, eyeRx * 0.46, eyeRx * 0.46);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ellipse(ctx, ex + side * eyeRx * 0.05 - eyeRx * 0.16, eyeY - eyeRy * 0.18, eyeRx * 0.14, eyeRx * 0.14);
+    ctx.fill();
+    // lid
+    if (blink > 0.02) {
+      ctx.fillStyle = pal.skin;
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(ex, eyeY, eyeRx + 0.5, eyeRy + 0.5, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillRect(ex - eyeRx - 1, eyeY - eyeRy - 1, (eyeRx + 1) * 2, (eyeRy + 1) * 2 * blink);
+      ctx.restore();
+    }
+    // lash line
+    ctx.strokeStyle = 'rgba(20,16,14,0.65)';
+    ctx.lineWidth = Math.max(1, R * 0.012);
+    ctx.beginPath();
+    ctx.moveTo(ex - eyeRx * 0.95, eyeY - eyeRy * 0.9);
+    ctx.quadraticCurveTo(ex, eyeY - eyeRy * 1.25, ex + eyeRx * 0.95, eyeY - eyeRy * 0.9);
+    ctx.stroke();
+  }
+
+  // ---- brows ----
+  const browY = eyeY - eyeRy * 1.9 - R * 0.02;
+  ctx.strokeStyle = shade(pal.hair, 12);
+  ctx.lineWidth = Math.max(2, R * 0.045);
+  ctx.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    const bx = cx + side * eyeX;
+    const lift = mood * R * 0.03 + Math.sin(t * 2.2 + side) * R * 0.004;
+    ctx.beginPath();
+    ctx.moveTo(bx - side * eyeRx * 0.9, browY + lift + R * 0.012);
+    ctx.quadraticCurveTo(bx, browY - R * 0.03 + lift, bx + side * eyeRx * 0.9, browY + lift);
+    ctx.stroke();
+  }
+
+  // ---- nose ----
+  ctx.strokeStyle = shade(pal.skin, -45);
+  ctx.lineWidth = Math.max(1.5, R * 0.022);
+  ctx.beginPath();
+  ctx.moveTo(cx + R * 0.02, cy + ry * 0.1);
+  ctx.quadraticCurveTo(cx - R * 0.06, cy + ry * 0.26, cx + R * 0.06, cy + ry * 0.27);
+  ctx.stroke();
+
+  // ---- mouth ----
+  const my = cy + ry * 0.5;
+  const open = Math.max(0, Math.min(1, mouthOpen));
+  const round = Math.max(0, Math.min(1, mouthRound));
+  const mw = R * (0.46 - 0.16 * round) * (0.85 + 0.15 * Math.min(1, open * 2));
+  const mh = R * (0.035 + 0.44 * open);
+
+  if (open < 0.06) {
+    // closed: a soft line, slight smile
+    ctx.strokeStyle = '#7a3b3b';
+    ctx.lineWidth = Math.max(2, R * 0.038);
+    ctx.beginPath();
+    ctx.moveTo(cx - mw / 2, my);
+    ctx.quadraticCurveTo(cx, my + R * 0.05, cx + mw / 2, my);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#5b1f24';
+    ellipse(ctx, cx, my + mh * 0.12, mw / 2, mh / 2);
+    ctx.fill();
+    // teeth
+    if (open > 0.28) {
+      ctx.fillStyle = '#fdfdfd';
+      ctx.save();
+      ellipse(ctx, cx, my + mh * 0.12, mw / 2, mh / 2);
+      ctx.clip();
+      const th = mh * 0.22 * Math.min(1, (open - 0.28) * 4);
+      ctx.fillRect(cx - mw / 2, my + mh * 0.12 - mh / 2, mw, th);
+      ctx.restore();
+    }
+    // tongue
+    if (open > 0.55) {
+      ctx.fillStyle = '#b4525c';
+      ellipse(ctx, cx, my + mh * 0.42, mw * 0.26, mh * 0.2);
+      ctx.fill();
+    }
+    // lips
+    ctx.strokeStyle = '#7a3b3b';
+    ctx.lineWidth = Math.max(1.5, R * 0.022);
+    ellipse(ctx, cx, my + mh * 0.12, mw / 2, mh / 2);
+    ctx.stroke();
+  }
+
+  // cheeks
+  ctx.fillStyle = 'rgba(220,120,120,0.16)';
+  ellipse(ctx, cx - rx * 0.6, cy + ry * 0.3, R * 0.15, R * 0.1);
+  ctx.fill();
+  ellipse(ctx, cx + rx * 0.6, cy + ry * 0.3, R * 0.15, R * 0.1);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// Per-frame mouth value from a precomputed envelope.
+function mouthAt(beat, audioPos) {
+  const env = beat.env;
+  const zcr = beat.zcr;
+  if (!env || !env.length) return { open: 0, round: 0 };
+  const fps = beat.envFps || 50;
+  const idx = Math.max(0, Math.min(env.length - 1, Math.floor(audioPos * fps)));
+  const a = env[idx];
+  const b = env[Math.min(env.length - 1, idx + 1)];
+  const frac = Math.max(0, Math.min(1, audioPos * fps - idx));
+  const e = a + (b - a) * frac;
+  const z = zcr ? zcr[idx] : 0;
+  return {
+    open: Math.max(0, Math.min(1, Math.pow(e, 0.75))),
+    round: Math.max(0, Math.min(1, 1 - z)),
+  };
+}
+
+function blinkAt(t, seed) {
+  // a blink every 2.2 to 4.6 seconds, about 130ms long
+  const period = 2.2 + ((seed * 7919) % 240) / 100;
+  const phase = (t + seed * 3.1) % period;
+  if (phase > 0.13) return 0;
+  return phase < 0.065 ? phase / 0.065 : 1 - (phase - 0.065) / 0.065;
+}
+
+
+// ---- render.js ----
+// The film engine: draws every line on a canvas and records it, with the voice
+// of each line mixed in, into one video file. Everything runs in the page.
+
+
+
+const QUALITIES = {
+  '480p': { w: 854, h: 480, bitrate: 1_600_000, fps: 24, label: '480p', note: 'أخف وأسرع، مناسب للتجربة والمشاركة السريعة' },
+  '720p': { w: 1280, h: 720, bitrate: 3_500_000, fps: 30, label: '720p', note: 'الأنسب للتليفون: واضح وحجمه معقول' },
+  '1080p': { w: 1920, h: 1080, bitrate: 7_000_000, fps: 30, label: '1080p', note: 'أكبر حجم وأوضح صورة، أبطأ في التصدير' },
+};
+
+const TITLE_CARD_SECONDS = 2.2;
+const LINE_GAP = 0.35;
+const SCENE_GAP = 0.7;
+
+async function ensureFonts() {
+  if (!document.fonts) return;
+  try {
+    await Promise.all([
+      document.fonts.load('400 40px "Noto Sans Arabic", system-ui, sans-serif'),
+      document.fonts.load('700 40px "Noto Sans Arabic", system-ui, sans-serif'),
+    ]);
+    await document.fonts.ready;
+  } catch (e) {}
+}
+
+function pickMime() {
+  const list = [
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm',
+  ];
+  for (const m of list) {
+    try {
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+    } catch (e) {}
+  }
+  return '';
+}
+
+function extensionFor(mime) {
+  return String(mime || '').startsWith('video/mp4') ? 'mp4' : 'webm';
+}
+
+// ---------- timeline ----------
+// One "beat" is one spoken line (or one silent line) of the film.
+
+function sceneLines(scene) {
+  if (scene.lines && scene.lines.length) return scene.lines;
+  // older projects: one line per scene
+  return [{
+    id: (scene.id || 's') + '-l0',
+    speaker: 'narrator',
+    text: scene.subtitle || scene.text || '',
+    audioAssetId: scene.audioAssetId || null,
+    audioDuration: scene.audioDuration || 0,
+    audioSource: scene.audioSource || null,
+    pitch: 1,
+  }];
+}
+
+function speakerName(project, speaker) {
+  if (!speaker || speaker === 'narrator') return 'الراوي';
+  const c = (project.characters || []).find((x) => x.id === speaker || x.name === speaker);
+  return c ? c.name : speaker;
+}
+
+function speakerPitch(project, speaker) {
+  const c = (project.characters || []).find((x) => x.id === speaker || x.name === speaker);
+  return c && c.pitch ? Number(c.pitch) : 1;
+}
+
+
+// Envelope + brightness per 20ms, used to drive the mouth from the real audio.
+function analyse(buf, fps = 50) {
+  const data = buf.getChannelData(0);
+  const sr = buf.sampleRate;
+  const dt = Math.max(1, Math.floor(sr / fps));
+  const n = Math.max(1, Math.floor(data.length / dt));
+  const env = new Float32Array(n);
+  const zcr = new Float32Array(n);
+  let peak = 0.0001;
+  for (let i = 0; i < n; i++) {
+    let sum = 0, zc = 0, prev = 0;
+    const start = i * dt;
+    for (let j = 0; j < dt; j++) {
+      const v = data[start + j] || 0;
+      sum += v * v;
+      if ((v >= 0) !== (prev >= 0)) zc++;
+      prev = v;
+    }
+    const rms = Math.sqrt(sum / dt);
+    env[i] = rms;
+    zcr[i] = zc / dt;
+    if (rms > peak) peak = rms;
+  }
+  const scale = 1 / Math.max(0.015, peak * 0.7);
+  for (let i = 0; i < n; i++) {
+    env[i] = Math.min(1, env[i] * scale);
+    zcr[i] = Math.min(1, zcr[i] / 0.22);
+  }
+  return { env, zcr };
+}
+
+async function buildBeats(project, ac, { only = null } = {}) {
+  const scenes = project.scenes || [];
+  const beats = [];
+  for (let i = 0; i < scenes.length; i++) {
+    if (only !== null && i !== only) continue;
+    const s = scenes[i];
+    let bitmap = null;
+    const imgBlob = await getAsset(s.imageAssetId);
+    if (imgBlob) {
+      try { bitmap = await createImageBitmap(imgBlob); } catch (e) {}
+    }
+    const lines = sceneLines(s);
+    let sceneDur = 0;
+    for (const ln of lines) {
+      const rate = ln.pitch || speakerPitch(project, ln.speaker);
+      const beat = {
+        sceneIndex: i,
+        bitmap,
+        speaker: ln.speaker || 'narrator',
+        speakerLabel: ln.speaker && ln.speaker !== 'narrator' ? speakerName(project, ln.speaker) : '',
+        text: (ln.text || '').trim(),
+        audio: null,
+        rate,
+        dur: 0,
+        sceneStart: 0,
+        sceneDur: 0,
+      };
+      const char = (project.characters || []).find((c) => c.id === ln.speaker || c.name === ln.speaker);
+      beat.char = ln.speaker && ln.speaker !== 'narrator' ? (char || { id: ln.speaker, name: ln.speaker }) : null;
+      const audBlob = await getAsset(ln.audioAssetId);
+      if (audBlob) {
+        try {
+          const buf = await audBlob.arrayBuffer();
+          const decoded = await ac.decodeAudioData(buf);
+          beat.audio = decoded;
+          const a = analyse(decoded);
+          beat.env = a.env;
+          beat.zcr = a.zcr;
+          beat.envFps = 50;
+          beat.dur = decoded.duration / rate + LINE_GAP;
+        } catch (e) {}
+      }
+      if (!beat.dur) beat.dur = Math.max(1.6, estimateDuration(beat.text)) ;
+      sceneDur += beat.dur;
+      beats.push(beat);
+    }
+    // place the speakers of a scene side by side instead of stacking them
+    const speakers = [];
+    for (const b of beats) if (b.sceneIndex === i && b.char && !speakers.includes(b.speaker)) speakers.push(b.speaker);
+    for (const b of beats) {
+      if (b.sceneIndex !== i) continue;
+      b.slot = Math.max(0, speakers.indexOf(b.speaker));
+      b.slots = Math.max(1, speakers.length);
+    }
+    if (!beats.length || beats[beats.length - 1].sceneIndex === i) {
+      for (let k = beats.length - 1; k >= 0 && beats[k].sceneIndex === i; k--) {
+        beats[k].sceneStart = 0;
+        beats[k].sceneDur = sceneDur;
+      }
+    }
+    if (sceneDur) sceneDur += SCENE_GAP;
+    // store the real scene length (with gap) on the last beat so the next scene starts clean
+    for (let k = beats.length - 1; k >= 0 && beats[k].sceneIndex === i; k--) {
+      beats[k].sceneDur = sceneDur;
+      break;
+    }
+  }
+  // lay the beats out on the timeline, scene by scene
+  let t = 0;
+  let currentScene = -1;
+  let sceneStart = 0;
+  for (const b of beats) {
+    if (b.sceneIndex !== currentScene) {
+      currentScene = b.sceneIndex;
+      sceneStart = t;
+    }
+    b.start = t;
+    t += b.dur;
+  }
+  const sceneEnds = new Map();
+  for (const b of beats) {
+    sceneEnds.set(b.sceneIndex, b.start + b.dur);
+  }
+  for (const b of beats) {
+    b.sceneStart = sceneStartOf(beats, b.sceneIndex);
+    b.sceneDur = Math.max(0.001, sceneEnds.get(b.sceneIndex) - b.sceneStart);
+  }
+  return { beats, total: t };
+}
+
+function sceneStartOf(beats, index) {
+  for (const b of beats) if (b.sceneIndex === index) return b.start;
+  return 0;
+}
+
+// ---------- drawing ----------
+
+function wrapLines(ctx, text, maxWidth, maxLines) {
+  const words = String(text).split(' ').filter(Boolean);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const t = cur ? cur + ' ' + w : w;
+    if (cur && ctx.measureText(t).width > maxWidth) {
+      lines.push(cur);
+      cur = w;
+    } else {
+      cur = t;
+    }
+  }
+  if (cur) lines.push(cur);
+  if (lines.length <= maxLines) return lines;
+  const keep = lines.slice(0, maxLines - 1);
+  keep.push(lines.slice(maxLines - 1).join(' '));
+  return keep;
+}
+
+function drawImageCover(ctx, bmp, W, H, p) {
+  const zoom = 1.04 + 0.05 * p;
+  const scale = Math.max(W / bmp.width, H / bmp.height) * zoom;
+  const dw = bmp.width * scale;
+  const dh = bmp.height * scale;
+  ctx.drawImage(bmp, (W - dw) / 2 + Math.sin(p * Math.PI) * (W * 0.012), (H - dh) / 2 - (p - 0.5) * (H * 0.02), dw, dh);
+}
+
+function drawPlaceholder(ctx, W, H, text) {
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#141a24');
+  g.addColorStop(1, '#241726');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.font = `400 ${Math.round(H * 0.032)}px "Noto Sans Arabic", system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.direction = 'rtl';
+  wrapLines(ctx, text || 'مشهد بدون صورة', W * 0.7, 3).forEach((l, i, a) => ctx.fillText(l, W / 2, H / 2 + (i - (a.length - 1) / 2) * H * 0.05));
+}
+
+function drawSpeakerTag(ctx, W, H, name) {
+  if (!name) return;
+  const size = Math.round(H * 0.028);
+  ctx.save();
+  ctx.direction = 'rtl';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${size}px "Noto Sans Arabic", system-ui, sans-serif`;
+  const w = ctx.measureText(name).width + size * 1.6;
+  const h = size * 1.9;
+  const x = W - W * 0.045 - w;
+  const y = H * 0.055;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, h / 2);
+  else ctx.rect(x, y, w, h);
+  ctx.fillStyle = 'rgba(10, 12, 17, 0.62)';
+  ctx.fill();
+  ctx.fillStyle = '#ffcf5c';
+  ctx.fillText(name, x + w / 2, y + h / 2 + 1);
+  ctx.restore();
+}
+
+function drawSubtitle(ctx, W, H, text, alpha) {
+  if (alpha <= 0.01 || !text) return;
+  const maxWidth = W * 0.84;
+  let size = Math.round(H * 0.052);
+  let lines = [];
+  for (let s = size; s >= Math.round(H * 0.036); s -= 2) {
+    ctx.font = `700 ${s}px "Noto Sans Arabic", system-ui, sans-serif`;
+    lines = wrapLines(ctx, text, maxWidth, 3);
+    const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
+    size = s;
+    if (widest <= maxWidth && lines.length <= 3) break;
+  }
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.direction = 'rtl';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${size}px "Noto Sans Arabic", system-ui, sans-serif`;
+
+  const lineH = size * 1.42;
+  const blockH = lines.length * lineH;
+  const baseY = H - H * 0.075 - blockH / 2;
+  const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
+  const padX = size * 0.5;
+  const padY = size * 0.32;
+  const boxW = Math.min(W * 0.94, widest + padX * 2);
+  const boxH = blockH + padY * 2;
+  const boxX = (W - boxW) / 2;
+  const boxY = baseY - blockH / 2 - padY;
+  const r = Math.min(boxH / 2, size * 0.5);
+
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(boxX, boxY, boxW, boxH, r);
+  else ctx.rect(boxX, boxY, boxW, boxH);
+  ctx.fillStyle = 'rgba(6, 8, 12, 0.42)';
+  ctx.fill();
+
+  ctx.shadowColor = 'rgba(0,0,0,0.9)';
+  ctx.shadowBlur = size * 0.45;
+  ctx.fillStyle = '#ffffff';
+  lines.forEach((line, i) => ctx.fillText(line, W / 2, baseY - blockH / 2 + lineH * (i + 0.5)));
+  ctx.restore();
+}
+
+function drawTitleCard(ctx, W, H, title, p, dur) {
+  ctx.fillStyle = '#05070b';
+  ctx.fillRect(0, 0, W, H);
+  const a = Math.min(1, Math.max(0, (p - 0.12) / 0.25)) * Math.min(1, Math.max(0, (dur - p * dur) / 0.5));
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.direction = 'rtl';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const size = Math.round(H * 0.085);
+  ctx.font = `700 ${size}px "Noto Sans Arabic", system-ui, sans-serif`;
+  ctx.fillStyle = '#ffffff';
+  wrapLines(ctx, title || 'فيلم قصير', W * 0.82, 2).forEach((l, i) => ctx.fillText(l, W / 2, H / 2 - H * 0.03 + i * size * 1.25));
+  ctx.fillStyle = '#ffcf5c';
+  ctx.fillRect(W / 2 - W * 0.06, H / 2 + H * 0.06, W * 0.12, Math.max(2, H * 0.004));
+  ctx.font = `400 ${Math.round(H * 0.028)}px "Noto Sans Arabic", system-ui, sans-serif`;
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.fillText('فيلم قصير', W / 2, H / 2 + H * 0.12);
+  ctx.restore();
+}
+
+function beatAt(beats, t) {
+  for (const b of beats) if (t >= b.start && t < b.start + b.dur) return b;
+  return beats[beats.length - 1];
+}
+
+function drawFrame(ctx, q, beats, t, total, title, titleDur) {
+  const W = q.w;
+  const H = q.h;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+
+  if (titleDur > 0 && t < titleDur) {
+    drawTitleCard(ctx, W, H, title, t / titleDur, titleDur);
+    return;
+  }
+  const b = beatAt(beats, t);
+  if (!b) return;
+  const sceneP = Math.min(1, Math.max(0, (t - b.sceneStart) / b.sceneDur));
+  if (b.bitmap) drawImageCover(ctx, b.bitmap, W, H, sceneP);
+  else drawPlaceholder(ctx, W, H, b.text);
+
+  const sceneP2 = Math.min(1, Math.max(0, (t - b.sceneStart) / b.sceneDur));
+  if (b.char) {
+    ctx.fillStyle = 'rgba(4,6,10,0.58)';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  const g = ctx.createLinearGradient(0, H * 0.45, 0, H);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(1, 'rgba(0,0,0,0.78)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, H * 0.45, W, H * 0.55);
+
+  if (b.char) {
+    const audioPos = Math.max(0, t - b.start) * (b.rate || 1);
+    const m = mouthAt(b, audioPos);
+    const pal = paletteFor(b.char);
+    const xShift = ((b.slot || 0) - ((b.slots || 1) - 1) / 2) * W * 0.3;
+    drawCharacter(ctx, W, H, {
+      character: b.char,
+      xShift,
+      t,
+      lineTime: audioPos,
+      mouthOpen: m.open,
+      mouthRound: m.round,
+      blink: blinkAt(t, pal.seed),
+      pushIn: sceneP2,
+      mood: Math.min(1, m.open * 1.4),
+    });
+  }
+
+  const p = Math.min(1, Math.max(0, (t - b.start) / b.dur));
+  const fadeIn = Math.min(1, (t - b.start) / 0.18);
+  const fadeOut = Math.min(1, (b.start + b.dur - t) / 0.18);
+  const alpha = Math.max(0, Math.min(fadeIn, fadeOut));
+  drawSpeakerTag(ctx, W, H, b.speakerLabel);
+  drawSubtitle(ctx, W, H, b.text, alpha);
+
+  // fades belong to the scene, not to each line, or every line would start from black
+  const fadeSec = 0.45;
+  const intoScene = t - b.sceneStart;
+  const untilEnd = b.sceneStart + b.sceneDur - t;
+  let dark = 0;
+  if (intoScene < fadeSec) dark = 1 - intoScene / fadeSec;
+  else if (untilEnd < fadeSec) dark = 1 - untilEnd / fadeSec;
+  if (dark > 0) {
+    ctx.fillStyle = `rgba(0,0,0,${Math.min(1, Math.max(0, dark))})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+// ---------- recording ----------
+
+async function renderTimeline({ project, quality, canvas, only = null, title, withTitleCard = true, onProgress, onStatus }) {
+  const q = QUALITIES[quality] || QUALITIES['720p'];
+  canvas.width = q.w;
+  canvas.height = q.h;
+  canvas.classList.add('show');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  await ensureFonts();
+
+  const mime = pickMime();
+  if (!mime) throw new Error('المتصفح ده مش بيدعم تسجيل فيديو');
+
+  const ac = new AudioContext({ sampleRate: 48000 });
+  await ac.resume();
+  const built = await buildBeats(project, ac, { only });
+  const beats = built.beats;
+  if (!beats.length) throw new Error('مفيش مشاهد');
+  const titleDur = withTitleCard ? TITLE_CARD_SECONDS : 0;
+  for (const b of beats) {
+    b.start += titleDur;
+    b.sceneStart += titleDur;
+  }
+  const total = built.total + titleDur;
+  const dest = ac.createMediaStreamDestination();
+
+  const stream = canvas.captureStream(q.fps);
+  for (const tr of dest.stream.getAudioTracks()) stream.addTrack(tr);
+
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: q.bitrate, audioBitsPerSecond: 128000 });
+  const chunks = [];
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise((res) => { rec.onstop = res; });
+
+  rec.start(1000);
+  const t0 = ac.currentTime + 0.15;
+  for (const b of beats) {
+    if (!b.audio) continue;
+    const src = ac.createBufferSource();
+    src.buffer = b.audio;
+    src.playbackRate.value = b.rate || 1;
+    src.connect(dest);
+    src.start(t0 + b.start);
+  }
+
+  let lastReport = 0;
+  let stalled = 0;
+  let lastClock = ac.currentTime;
+  await new Promise((resolve, reject) => {
+    function frame() {
+      const now = ac.currentTime - t0;
+      if (now >= total) return resolve();
+      if (ac.currentTime - lastClock < 0.001) {
+        stalled++;
+        if (stalled > 900) return reject(new Error('التسجيل واقف: المتصفح مش شغال في المقدمة'));
+      } else {
+        stalled = 0;
+        lastClock = ac.currentTime;
+      }
+      try {
+        drawFrame(ctx, q, beats, Math.max(0, now), total, title, titleDur);
+      } catch (e) {
+        return reject(e);
+      }
+      if (performance.now() - lastReport > 200) {
+        lastReport = performance.now();
+        const b = beatAt(beats, Math.max(0, now));
+        onProgress?.({ time: Math.max(0, now), total, sceneIndex: b ? b.sceneIndex : 0, speaker: b ? b.speakerLabel : '' });
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+
+  onStatus?.('بنجهّز الملف...');
+  rec.stop();
+  await stopped;
+  try { await ac.close(); } catch (e) {}
+  const actual = rec.mimeType || mime;
+  const blob = new Blob(chunks, { type: actual.split(';')[0] });
+  if (!blob.size) throw new Error('التسجيل طلع فاضي');
+  return { blob, mime: actual, requested: mime, duration: total, width: q.w, height: q.h, fps: q.fps };
+}
+
+async function previewScene({ project, sceneIndex, quality, canvas, onDone }) {
+  const q = QUALITIES[quality] || QUALITIES['720p'];
+  canvas.width = q.w;
+  canvas.height = q.h;
+  canvas.classList.add('show');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  await ensureFonts();
+  const ac = new AudioContext({ sampleRate: 48000 });
+  const built = await buildBeats(project, ac, { only: sceneIndex });
+  const beats = built.beats;
+  const total = built.total;
+  await ac.resume();
+  const t0 = ac.currentTime + 0.12;
+  for (const b of beats) {
+    if (!b.audio) continue;
+    const src = ac.createBufferSource();
+    src.buffer = b.audio;
+    src.playbackRate.value = b.rate || 1;
+    src.connect(ac.destination);
+    src.start(t0 + b.start);
+  }
+  await new Promise((resolve) => {
+    function frame() {
+      const now = ac.currentTime - t0;
+      if (now >= total) return resolve();
+      drawFrame(ctx, q, beats, Math.max(0, now), total, project.title, 0);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+  try { await ac.close(); } catch (e) {}
+  onDone?.();
+}
+
+function formatTime(sec) {
+  const s = Math.max(0, Math.round(sec));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+function formatBytes(b) {
+  if (!b) return '0';
+  if (b < 1024 * 1024) return Math.round(b / 1024) + ' كيلو';
+  if (b < 1024 * 1024 * 1024) return (b / 1024 / 1024).toFixed(1) + ' ميجا';
+  return (b / 1024 / 1024 / 1024).toFixed(2) + ' جيجا';
+}
+
+// ---------- live playback with the device's own Arabic voice ----------
+// This plays the film in the page with speechSynthesis. It is a preview only:
+// browser speech never enters the page's audio graph, so it cannot be recorded
+// into the exported file. The export uses recorded or uploaded audio.
+
+function arabicVoice() {
+  if (!window.speechSynthesis) return null;
+  const vs = speechSynthesis.getVoices() || [];
+  return vs.find((v) => /^ar/i.test(v.lang)) || vs.find((v) => /arab/i.test(v.name)) || null;
+}
+
+function synthEnvelope(seed) {
+  const n = 400;
+  const env = new Float32Array(n);
+  const zcr = new Float32Array(n);
+  let r = seed || 1;
+  for (let i = 0; i < n; i++) {
+    r = (r * 1103515245 + 12345) & 0x7fffffff;
+    const wobble = 0.55 + 0.45 * Math.sin(i / 3.1 + (r % 100) / 30);
+    env[i] = i % 9 === 0 ? 0.05 : Math.min(1, wobble * (0.6 + (r % 40) / 60));
+    zcr[i] = ((r >> 5) % 100) / 100;
+  }
+  return { env, zcr };
+}
+
+async function playLiveFilm({ project, canvas, onProgress, onStatus, onDone }) {
+  const q = QUALITIES[project.quality] || QUALITIES['720p'];
+  canvas.width = q.w;
+  canvas.height = q.h;
+  canvas.classList.add('show');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  await ensureFonts();
+  const ac = new AudioContext({ sampleRate: 48000 });
+  const built = await buildBeats(project, ac, {});
+  const beats = built.beats.filter((b) => (b.text || '').trim());
+  if (!beats.length) throw new Error('مفيش كلام في المشاهد');
+  const voice = arabicVoice();
+  if (!window.speechSynthesis) throw new Error('المتصفح ده مش بيدعم الكلام');
+  if (!voice) onStatus?.('مفيش صوت عربي على الجهاز، هجرب الصوت الافتراضي');
+
+  const titleDur = TITLE_CARD_SECONDS;
+  let t = 0;
+  const drawLoop = (now) => {
+    const b = beats[Math.min(beats.length - 1, Math.max(0, current))];
+    if (!b) return;
+    b.sceneStart = sceneStartOf(beats, b.sceneIndex);
+    b.sceneDur = Math.max(0.6, b.dur + 0.4);
+    drawFrame(ctx, q, beats, now, now + 1, project.title, 0);
+  };
+  let current = 0;
+
+  // title card
+  const t0 = performance.now();
+  await new Promise((res) => {
+    const step = () => {
+      const el = (performance.now() - t0) / 1000;
+      drawTitleCard(ctx, q.w, q.h, project.title, el / titleDur, titleDur);
+      if (el < titleDur) requestAnimationFrame(step);
+      else res();
+    };
+    step();
+  });
+
+  for (let i = 0; i < beats.length; i++) {
+    current = i;
+    const b = beats[i];
+    b.dur = Math.max(2, estimateDuration(b.text) + 0.6);
+    const syn = synthEnvelope(i + 7);
+    b.env = syn.env;
+    b.zcr = syn.zcr;
+    b.envFps = 50;
+    b.sceneStart = sceneStartOf(beats, b.sceneIndex);
+    b.sceneDur = b.dur;
+    b.start = 0;
+    onProgress?.({ index: i, total: beats.length, text: b.text });
+
+    const started = performance.now();
+    let ended = false;
+    const u = new SpeechSynthesisUtterance(b.text);
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = 'ar-EG'; }
+    u.rate = 0.98;
+    u.pitch = b.speaker && b.speaker !== 'narrator' ? 0.9 : 1.05;
+    const finished = new Promise((res) => {
+      u.onend = () => { ended = true; res(); };
+      u.onerror = () => { ended = true; res(); };
+      setTimeout(() => { ended = true; res(); }, 2000 + b.text.length * 260);
+    });
+    speechSynthesis.speak(u);
+
+    await new Promise((res) => {
+      const step = () => {
+        const el = (performance.now() - started) / 1000;
+        const pos = ended ? b.dur : el;
+        b.dur = Math.max(1.2, ended ? Math.max(el, 1.2) : Math.max(b.dur, el + 0.4));
+        b.sceneDur = b.dur;
+        drawFrame(ctx, q, beats, Math.min(pos, b.dur - 0.01), b.dur, project.title, 0);
+        if (!ended || el < b.dur) requestAnimationFrame(step);
+        else res();
+      };
+      step();
+    });
+    await finished;
+    await new Promise((r) => setTimeout(r, 220));
+  }
+  speechSynthesis.cancel();
+  try { await ac.close(); } catch (e) {}
+  onDone?.();
+}
+
+function stopLive() {
+  try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+}
+
+
+// ---- ui.js ----
+
+
+
+
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const screenEl = () => $('#screen');
+const stageCanvas = document.getElementById('stage');
+
+const S = {
+  view: 'home',
+  projects: [],
+  project: null,
+  renderBusy: false,
+  imageQueue: Promise.resolve(),
+  imgUrlCache: new Map(),
+  countdownTimer: null,
+};
+
+// ---------- helpers ----------
+
+function toast(msg, isErr = false) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isErr ? ' err' : '');
+  t.hidden = false;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.hidden = true; }, isErr ? 5200 : 2800);
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let saveTimer = null;
+async function save() {
+  if (!S.project) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await putProject(S.project);
+    } catch (e) {
+      toast('مشكلة في الحفظ: ' + e.message, true);
+    }
+  }, 250);
+}
+
+async function saveNow() {
+  if (!S.project) return;
+  clearTimeout(saveTimer);
+  await putProject(S.project);
+}
+
+function imgUrl(assetId) {
+  if (!assetId) return null;
+  if (S.imgUrlCache.has(assetId)) return S.imgUrlCache.get(assetId);
+  return null;
+}
+
+async function ensureImgUrl(assetId) {
+  if (!assetId) return null;
+  if (S.imgUrlCache.has(assetId)) return S.imgUrlCache.get(assetId);
+  const blob = await getAsset(assetId);
+  if (!blob) return null;
+  const url = URL.createObjectURL(blob);
+  S.imgUrlCache.set(assetId, url);
+  return url;
+}
+
+function setHeader(title, sub = '') {
+  $('#topTitle').textContent = title;
+  $('#topSub').textContent = sub;
+  $('#backBtn').hidden = S.view === 'home';
+}
+
+function newProject() {
+  const now = Date.now();
+  return {
+    id: uid('p'),
+    title: 'فيلم جديد',
+    script: '',
+    style: 'photo',
+    quality: '720p',
+    scenes: [],
+    characters: [],
+    lastSceneIndex: 0,
+    filmAssetId: null,
+    filmMeta: null,
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+// ---------- home ----------
+
+async function showHome() {
+  S.view = 'home';
+  S.project = null;
+  S.projects = await listProjects();
+  setHeader('فيلم من سكريبت', 'سكريبتك يتحوّل فيلم قصير بصوت وترجمة');
+  const rows = S.projects.map((p) => {
+    const n = (p.scenes || []).length;
+    const when = new Date(p.updatedAt || p.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+    return `<div class="project-item" data-open="${p.id}">
+      <div class="thumb" data-thumb="${p.id}"></div>
+      <div class="meta">
+        <strong>${esc(p.title || 'بدون عنوان')}</strong>
+        <span>${n} مشهد · آخر تعديل ${when}${p.filmMeta ? ' · فيلم جاهز' : ''}</span>
+      </div>
+      <span style="color:var(--muted)">‹</span>
+    </div>`;
+  }).join('');
+
+  screenEl().innerHTML = `
+    ${S.projects.length ? `<div class="projects">${rows}</div>` : `
+      <div class="card">
+        <h2>ابدأ فيلمك الأول</h2>
+        <p class="hint">تكتب السكريبت، التطبيق يقسّمه مشاهد، يعمل صورة لكل مشهد، تسمع صوتك أو ترفع ملف صوت، ويطلع فيلم واحد بترجمة على الشاشة.</p>
+      </div>`}
+    <button class="primary" id="newBtn">مشروع جديد</button>
+    <button class="ghost" id="howBtn">إزاي بيشتغل؟</button>
+  `;
+
+  $('#newBtn').onclick = async () => {
+    S.project = newProject();
+    await putProject(S.project);
+    showScript();
+  };
+  $('#howBtn').onclick = showHow;
+
+  for (const p of S.projects) {
+    const thumbEl = $(`[data-thumb="${p.id}"]`);
+    const first = (p.scenes || []).find((s) => s.imageAssetId);
+    if (first && thumbEl) {
+      const url = await ensureImgUrl(first.imageAssetId);
+      if (url) thumbEl.style.backgroundImage = `url("${url}")`;
+    }
+  }
+  screenEl().querySelectorAll('[data-open]').forEach((el) => {
+    el.onclick = async () => {
+      const p = await getProject(el.dataset.open);
+      if (!p) return toast('المشروع مش موجود', true);
+      S.project = p;
+      if (!p.scenes || !p.scenes.length) showScript();
+      else showScenes();
+    };
+  });
+}
+
+function showHow() {
+  openSheet(`
+    <h3>إزاي بيشتغل؟</h3>
+    <p class="hint">١. تكتب السكريبت. كل فقرة بينها سطر فاضي تبقى مشهد.</p>
+    <p class="hint">٢. التطبيق يعمل صورة واقعية لكل مشهد، وتقدر تغيّر وصفها وتعمل صورة تانية.</p>
+    <p class="hint">٣. تسجّل صوتك لكل مشهد من الميكروفون، أو ترفع ملف صوت جاهز.</p>
+    <p class="hint">٤. تصدّر: الصور والصوت والترجمة يتجمعوا في فيلم واحد وينزل على جهازك.</p>
+    <p class="hint">كل حاجة بتتحفظ في المتصفح على جهازك، وتقدر ترجع تكمّل من آخر مشهد.</p>
+    <button class="ghost" data-close>تمام</button>
+  `);
+}
+
+// ---------- script ----------
+
+function showScript() {
+  S.view = 'script';
+  setHeader(S.project.title || 'سكريبت جديد', 'اكتب أو الصق السكريبت');
+  screenEl().innerHTML = `
+    <div class="card">
+      <label class="field">عنوان الفيلم</label>
+      <input type="text" id="titleInput" value="${esc(S.project.title)}" placeholder="مثال: المحطة الأخيرة">
+      <div style="height:10px"></div>
+      <label class="field">السكريبت</label>
+      <textarea class="script" id="scriptInput" placeholder="مشهد ١: القاهرة، الساعة الحادية عشرة بالليل...&#10;&#10;مشهد ٢: القطر وصل ببطء...">${esc(S.project.script)}</textarea>
+      <p class="hint" id="splitHint">كل فقرة بينها سطر فاضي تبقى مشهد.</p>
+    </div>
+    <button class="primary" id="splitBtn">قسّم لمشاهد</button>
+    <button class="ghost" id="splitSentBtn">قسّم بالجُمل (مشاهد أقصر)</button>
+  `;
+  const ta = $('#scriptInput');
+  const title = $('#titleInput');
+  const hint = $('#splitHint');
+  const updateHint = () => {
+    const n = splitByParagraphs(ta.value).length;
+    hint.textContent = ta.value.trim() ? `السكريبت فيه ${n} مشهد.` : 'كل فقرة بينها سطر فاضي تبقى مشهد.';
+  };
+  ta.oninput = () => { S.project.script = ta.value; updateHint(); save(); };
+  title.oninput = () => { S.project.title = title.value; save(); };
+  updateHint();
+
+  const runSplit = async (mode) => {
+    const text = ta.value;
+    if (!text.trim()) return toast('اكتب السكريبت الأول', true);
+    const blocks = mode === 'sent' ? splitBySentences(text) : splitByParagraphs(text);
+    if (!blocks.length) return toast('مش لاقي مشاهد في النص', true);
+    const existing = S.project.scenes || [];
+    S.project.scenes = blocks.map((t, i) => {
+      const old = existing[i];
+      const same = !!old && old.text === t;
+      const lines = parseLines(t).map((ln, k) => {
+        const prev = same && old.lines && old.lines[k] && old.lines[k].text === ln.text ? old.lines[k] : null;
+        return {
+          id: prev ? prev.id : uid('l'),
+          speaker: ln.speaker,
+          text: ln.text,
+          audioAssetId: prev ? prev.audioAssetId : null,
+          audioSource: prev ? prev.audioSource : null,
+          audioDuration: prev ? prev.audioDuration : 0,
+          pitch: null,
+        };
+      });
+      return {
+        id: same ? old.id : uid('s'),
+        text: t,
+        lines,
+        promptEn: same ? old.promptEn : '',
+        seed: same ? old.seed : Math.floor(Math.random() * 900000) + 1000,
+        imageAssetId: same ? old.imageAssetId : null,
+        imageStatus: same ? old.imageStatus : 'idle',
+        imageError: null,
+        charIds: [],
+      };
+    });
+    ensureCharacters();
+    S.project.script = text;
+    S.project.title = title.value.trim() || S.project.title;
+    await saveNow();
+    showScenes();
+    preparePrompts();
+  };
+  $('#splitBtn').onclick = () => runSplit('para');
+  $('#splitSentBtn').onclick = () => runSplit('sent');
+}
+
+function ensureCharacters() {
+  const p = S.project;
+  p.characters = p.characters || [];
+  const names = new Set();
+  const known = new Set(p.characters.map((c) => c.id));
+  for (const sc of p.scenes || []) {
+    for (const ln of sceneLines(sc)) {
+      if (ln.speaker && ln.speaker !== 'narrator' && !known.has(ln.speaker)) names.add(ln.speaker);
+    }
+  }
+  for (const name of names) {
+    if (!p.characters.some((c) => c.name === name)) {
+      p.characters.push({ id: uid('c'), name, look: '', pitch: 1 });
+    }
+  }
+  // line speakers point at the character id
+  for (const sc of p.scenes || []) {
+    for (const ln of sc.lines || []) {
+      if (ln.speaker && ln.speaker !== 'narrator' && !p.characters.some((x) => x.id === ln.speaker)) {
+        const c = p.characters.find((x) => x.name === ln.speaker);
+        if (c) ln.speaker = c.id;
+      }
+    }
+  }
+  return p.characters;
+}
+
+async function preparePrompts() {
+  const p = S.project;
+  if (!p) return;
+  const missing = (p.scenes || []).filter((s) => !s.promptEn);
+  if (!missing.length) return;
+  toast('بنجهّز وصف الصور بالإنجليزي...');
+  try {
+    const en = await translatePrompts(missing.map((s) => s.text));
+    missing.forEach((s, i) => { s.promptEn = en[i]; });
+    await saveNow();
+    if (S.view === 'scenes') showScenes();
+  } catch (e) {
+    const msg = e instanceof RateLimited ? `خدمة الوصف مشغولة، استنى ${e.seconds} ثانية وجرب تاني` : 'مش قادر أجهّز الوصف: ' + e.message;
+    toast(msg + ' — تقدر تكتب وصف الصورة بنفسك', true);
+  }
+}
+
+// ---------- scenes ----------
+
+function sceneChips(scene) {
+  const img = scene.imageAssetId
+    ? '<span class="chip ok">صورة ✓</span>'
+    : scene.imageStatus === 'generating'
+      ? '<span class="chip warn">بتتولد...</span>'
+      : scene.imageStatus === 'error'
+        ? '<span class="chip err">فشلت</span>'
+        : '<span class="chip">بدون صورة</span>';
+  const lines = sceneLines(scene);
+  const withAudio = lines.filter((l) => l.audioAssetId).length;
+  const aud = withAudio === lines.length
+    ? `<span class="chip ok">${withAudio} صوت ✓</span>`
+    : `<span class="chip ${withAudio ? 'warn' : ''}">${withAudio}/${lines.length} صوت</span>`;
+  return img + aud;
+}
+
+function lineRow(scene, si, li) {
+  const p = S.project;
+  const ln = sceneLines(scene)[li];
+  if (!ln) return '';
+  const who = speakerName(p, ln.speaker);
+  const isNarr = !ln.speaker || ln.speaker === 'narrator';
+  const meta = ln.audioAssetId ? `صوت ${formatTime(ln.audioDuration || 0)}` : 'بدون صوت';
+  return `
+    <div class="line" data-line="${li}">
+      <div class="line-head">
+        <span class="chip spk${isNarr ? ' narr' : ''}">${esc(who)}</span>
+        <span class="line-text">${esc(ln.text)}</span>
+      </div>
+      <div class="row wrap" style="margin-top:6px;gap:8px">
+        <button class="ghost small" data-act="rec-line">🎙 سجّل</button>
+        <label class="ghost small filebtn">⬆️ ارفع
+          <input type="file" accept="audio/*" hidden data-role="lineaudio">
+        </label>
+        <span class="chip ${ln.audioAssetId ? 'ok' : ''}" data-role="linemeta">${meta}</span>
+      </div>
+    </div>`;
+}
+
+function showScenes() {
+  S.view = 'scenes';
+  const p = S.project;
+  const n = p.scenes.length;
+  const ready = p.scenes.filter((s) => s.imageAssetId).length;
+  const chars = ensureCharacters();
+  setHeader(p.title || 'المشاهد', `${n} مشهد · ${ready} صورة · ${chars.length} شخصية`);
+
+  const banner = p.lastSceneIndex > 0 && p.lastSceneIndex < n
+    ? `<div class="banner">آخر مرة وقفت عند المشهد ${p.lastSceneIndex + 1}. <a href="#" id="jumpBtn" style="color:#ffcf5c">روح ليه</a></div>`
+    : '';
+
+  screenEl().innerHTML = `
+    ${banner}
+    <button class="primary" id="genAllBtn">${ready ? 'كمّل صور المشاهد الباقية' : 'ولّد صور كل المشاهد'}</button>
+    <p class="hint" id="genStatus" style="margin:0"></p>
+    <div id="sceneList" style="display:flex;flex-direction:column;gap:12px">
+      ${p.scenes.map((s, i) => `
+        <div class="card scene" data-scene="${i}" id="scene-${i}">
+          <div class="scene-head">
+            <span class="num">${i + 1}</span>
+            <strong class="grow">مشهد ${i + 1}</strong>
+            ${sceneChips(s)}
+          </div>
+          <div class="scene-thumb" data-role="thumb">${s.imageAssetId ? '' : 'لسه مفيش صورة'}</div>
+          <label class="field">وصف الصورة (إنجليزي أفضل نتيجة)
+            <textarea data-role="prompt" rows="2" dir="ltr" style="text-align:left">${esc(s.promptEn || '')}</textarea>
+          </label>
+          <div class="lines">${sceneLines(s).map((_, li) => lineRow(s, i, li)).join('')}</div>
+          <div class="row wrap">
+            <button class="ghost small" data-act="gen">${s.imageAssetId ? 'صورة تانية' : 'ولّد الصورة'}</button>
+            <button class="ghost small" data-act="preview">معاينة المشهد</button>
+            <button class="ghost small" data-act="rec-all">🎙 سجّل سطور المشهد</button>
+          </div>
+        </div>`).join('')}
+    </div>
+    <button class="primary" id="liveBtn">▶ شغّل الفيلم بصوت الجهاز</button>
+    <button class="primary" id="toRenderBtn">تصدير الفيلم</button>
+    <button class="ghost" id="backToScriptBtn">تعديل السكريبت</button>
+  `;
+
+  const list = $('#sceneList');
+  const ctxOf = (el) => {
+    const card = el.closest('[data-scene]');
+    const line = el.closest('[data-line]');
+    return {
+      si: card ? Number(card.dataset.scene) : -1,
+      li: line ? Number(line.dataset.line) : -1,
+      card,
+      line,
+    };
+  };
+  list.onclick = (ev) => {
+    const btn = ev.target.closest('[data-act]');
+    if (!btn) return;
+    const { si, li } = ctxOf(ev.target);
+    if (si < 0) return;
+    const act = btn.dataset.act;
+    if (act === 'gen') genImageFor(si);
+    if (act === 'preview') doPreview(si);
+    if (act === 'rec-line' && li >= 0) recordLine(si, li, btn);
+    if (act === 'rec-all') recordWholeScene(si);
+  };
+  list.onchange = async (ev) => {
+    const role = ev.target.dataset.role;
+    const { si, li } = ctxOf(ev.target);
+    if (si < 0) return;
+    if (role === 'prompt') { p.scenes[si].promptEn = ev.target.value; save(); }
+    if (role === 'lineaudio') {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f || li < 0) return;
+      await setLineAudio(si, li, f, 'upload');
+    }
+  };
+
+  $('#genAllBtn').onclick = () => {
+    const pending = p.scenes.map((s, i) => i).filter((i) => !p.scenes[i].imageAssetId);
+    if (!pending.length) return toast('كل المشاهد عندها صور');
+    pending.forEach((i) => genImageFor(i));
+  };
+  $('#toRenderBtn').onclick = showRender;
+  $('#backToScriptBtn').onclick = showScript;
+  $('#liveBtn').onclick = async () => {
+    const btn = $('#liveBtn');
+    if (S.livePlaying) { stopLive(); S.livePlaying = false; btn.textContent = '▶ شغّل الفيلم بصوت الجهاز'; return; }
+    S.livePlaying = true;
+    btn.textContent = '■ وقّف';
+    try {
+      await playLiveFilm({
+        project: p,
+        canvas: stageCanvas,
+        onProgress: ({ index, total }) => { btn.textContent = `■ وقّف (${index + 1}/${total})`; },
+        onStatus: (msg) => toast(msg),
+      });
+    } catch (e) {
+      toast('المعاينة وقفت: ' + e.message, true);
+    }
+    S.livePlaying = false;
+    btn.textContent = '▶ شغّل الفيلم بصوت الجهاز';
+  };
+  const jump = $('#jumpBtn');
+  if (jump) jump.onclick = (e) => { e.preventDefault(); document.getElementById('scene-' + p.lastSceneIndex)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+
+  let healed = false;
+  for (const sc of p.scenes) {
+    if (sc.imageStatus === 'generating') { sc.imageStatus = 'idle'; healed = true; }
+  }
+  if (healed) save();
+
+  paintThumbs();
+  startCountdown();
+}
+
+async function paintThumbs() {
+  if (!S.project) return;
+  for (let i = 0; i < S.project.scenes.length; i++) {
+    const s = S.project.scenes[i];
+    const el = $(`#scene-${i} [data-role="thumb"]`);
+    if (!el) continue;
+    if (s.imageAssetId) {
+      const url = await ensureImgUrl(s.imageAssetId);
+      if (url) {
+        el.style.backgroundImage = `url("${url}")`;
+        el.style.backgroundSize = 'cover';
+        el.textContent = '';
+      }
+    } else {
+      el.style.backgroundImage = '';
+      el.textContent = s.imageStatus === 'generating' ? 'بتتولد الصورة...' : 'لسه مفيش صورة';
+    }
+  }
+}
+
+function startCountdown() {
+  clearInterval(S.countdownTimer);
+  const tick = () => {
+    const node = $('#genStatus');
+    if (!node) return clearInterval(S.countdownTimer);
+    const cd = imageCooldownSeconds();
+    const busy = S.project && S.project.scenes.some((s) => s.imageStatus === 'generating');
+    if (cd > 0) node.textContent = `خدمة الصور المجانية بتسمح بصورة كل 45 ثانية. الباقي: ${cd} ثانية`;
+    else if (busy) node.textContent = 'بيتم توليد صورة...';
+    else node.textContent = '';
+  };
+  tick();
+  S.countdownTimer = setInterval(tick, 1000);
+}
+
+async function genImageFor(index) {
+  const p = S.project;
+  const sc = p.scenes[index];
+  if (!sc || sc.imageStatus === 'generating') return;
+  sc.imageStatus = 'generating';
+  sc.imageError = null;
+  refreshSceneCard(index);
+  S.imageQueue = S.imageQueue.then(async () => {
+    try {
+      const prompt = buildPrompt(sc, p.style, p.characters);
+      const { blob } = await generateImage({ prompt, seed: sc.seed });
+      const id = uid('img');
+      await putAsset(id, blob, { type: blob.type, prompt, seed: sc.seed });
+      if (sc.imageAssetId) await deleteAsset(sc.imageAssetId);
+      sc.imageAssetId = id;
+      sc.imageStatus = 'ready';
+      sc.promptEn = sc.promptEn || prompt;
+      await saveNow();
+      refreshSceneCard(index);
+      paintThumbs();
+    } catch (e) {
+      sc.imageStatus = 'error';
+      sc.imageError = e.message;
+      await saveNow();
+      refreshSceneCard(index);
+      toast(e instanceof RateLimited ? `خدمة الصور مشغولة، استنى ${e.seconds} ثانية` : e.message, true);
+    }
+  });
+  return S.imageQueue;
+}
+
+function refreshSceneCard(index) {
+  const card = document.getElementById('scene-' + index);
+  if (!card) return;
+  const sc = S.project.scenes[index];
+  const head = card.querySelector('.scene-head');
+  head.querySelectorAll('.chip').forEach((c) => c.remove());
+  head.insertAdjacentHTML('beforeend', sceneChips(sc));
+}
+
+async function setLineAudio(si, li, blob, source) {
+  const p = S.project;
+  const sc = p.scenes[si];
+  const ln = sceneLines(sc)[li];
+  if (!ln) return;
+  let duration = 0;
+  try {
+    const ac = new AudioContext();
+    const buf = await blob.arrayBuffer();
+    const decoded = await ac.decodeAudioData(buf);
+    duration = decoded.duration;
+    await ac.close();
+  } catch (e) {
+    return toast('الملف الصوتي مش مقروء', true);
+  }
+  const id = uid('aud');
+  await putAsset(id, blob, { type: blob.type, duration });
+  if (ln.audioAssetId) await deleteAsset(ln.audioAssetId);
+  ln.audioAssetId = id;
+  ln.audioSource = source;
+  ln.audioDuration = duration;
+  await saveNow();
+  const meta = document.querySelector(`#scene-${si} [data-line="${li}"] [data-role="linemeta"]`);
+  if (meta) {
+    meta.textContent = 'صوت ' + formatTime(duration);
+    meta.className = 'chip ok';
+  }
+  refreshSceneCard(si);
+  toast('الصوت اتحفظ: ' + formatTime(duration));
+}
+
+async function recordLine(si, li, btn) {
+  const p = S.project;
+  const ln = sceneLines(p.scenes[si])[li];
+  if (!ln) return;
+  if (ln._rec && ln._rec.state === 'recording') { ln._rec.stop(); return; }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    return toast('مش قادر أفتح الميكروفون. ارفع ملف صوت بدل التسجيل.', true);
+  }
+  const rec = new MediaRecorder(stream);
+  const chunks = [];
+  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  let secs = 0;
+  const timer = setInterval(() => { secs++; if (btn) btn.innerHTML = `<span class="rec-dot"></span> وقّف ${secs} ث`; }, 1000);
+  if (btn) btn.innerHTML = '<span class="rec-dot"></span> وقّف 0 ث';
+  rec.onstop = async () => {
+    clearInterval(timer);
+    stream.getTracks().forEach((t) => t.stop());
+    ln._rec = null;
+    const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+    if (blob.size < 800) return toast('التسجيل قصير جداً', true);
+    await setLineAudio(si, li, blob, 'record');
+  };
+  rec.start();
+  ln._rec = rec;
+}
+
+// record the scene line by line: each tap records one line, then the next one is ready
+async function recordWholeScene(si) {
+  const sc = S.project.scenes[si];
+  const lines = sceneLines(sc);
+  let idx = lines.findIndex((l) => !l.audioAssetId);
+  if (idx < 0) return toast('كل سطور المشهد عندها صوت');
+  toast(`سجّل السطر ${idx + 1} من ${lines.length}: ${lines[idx].text.slice(0, 40)}`);
+  const btn = document.querySelector(`#scene-${si} [data-line="${idx}"] [data-act="rec-line"]`);
+  if (btn) btn.scrollIntoView({ block: 'center' });
+  await recordLine(si, idx, btn);
+}
+
+async function doPreview(index) {
+  toast('معاينة المشهد...');
+  await previewScene({ project: S.project, sceneIndex: index, quality: S.project.quality, canvas: stageCanvas });
+}
+
+// ---------- render ----------
+
+function showRender() {
+  S.view = 'render';
+  const p = S.project;
+  setHeader('تصدير الفيلم', `${p.scenes.length} مشهد`);
+  const total = p.scenes.reduce((a, s) => a + (s.audioDuration ? s.audioDuration + 0.9 : estimateDuration(s.subtitle || s.text)), 0) + TITLE_CARD_SECONDS;
+  const noImg = p.scenes.filter((s) => !s.imageAssetId).length;
+  const noAud = p.scenes.filter((s) => !s.audioAssetId).length;
+
+  screenEl().innerHTML = `
+    <div class="card">
+      <h2>الجودة</h2>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+        ${Object.entries(QUALITIES).map(([k, q]) => `
+          <div class="q-card ${p.quality === k ? 'active' : ''}" data-q="${k}">
+            <span class="dot"></span>
+            <div class="q-main"><strong>${q.label}</strong><span>${q.w}×${q.h} · ${q.note}</span></div>
+            <span class="chip">~${formatBytes((q.bitrate / 8) * total)}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="grow">مدة الفيلم</span><strong class="mono">${formatTime(total)}</strong></div>
+      <div class="row"><span class="grow">وقت التصدير المتوقع</span><strong class="mono">${formatTime(total)}</strong></div>
+      <p class="hint">التصدير بيسجّل الفيلم زي ما هو بيتعرض، فبياخد وقت الفيلم نفسه تقريباً. سيب الشاشة مفتوحة.</p>
+      <p class="hint">صوت الجهاز في المعاينة مش بينزل في الملف. عشان الفيلم ينزل بصوت: سجّل سطورك أو ارفع ملف صوت لكل سطر.</p>
+      ${noImg ? `<p class="hint" style="color:var(--warn)">فيه ${noImg} مشهد بدون صورة، هيتحسب بخلفية سادة.</p>` : ''}
+      ${noAud ? `<p class="hint" style="color:var(--warn)">فيه ${noAud} مشهد بدون صوت.</p>` : ''}
+    </div>
+    <div id="stageWrap"></div>
+    <button class="primary" id="startBtn" ${S.renderBusy ? 'disabled' : ''}>${S.renderBusy ? 'بيتصدّر...' : 'ابدأ التصدير'}</button>
+    <div class="progress" id="progWrap" hidden><i id="progBar"></i></div>
+    <p class="hint" id="progText" hidden></p>
+    <div id="result"></div>
+    <button class="ghost" id="backScenesBtn">رجوع للمشاهد</button>
+  `;
+
+  screenEl().querySelectorAll('[data-q]').forEach((el) => {
+    el.onclick = () => { p.quality = el.dataset.q; save(); showRender(); };
+  });
+  const stageWrap = $('#stageWrap');
+  if (stageWrap) stageWrap.appendChild(stageCanvas);
+  $('#startBtn').onclick = doExport;
+  $('#backScenesBtn').onclick = showScenes;
+  if (p.filmMeta && p.filmAssetId) showFilmResult(p.filmMeta);
+}
+
+async function showFilmResult(meta) {
+  const box = $('#result');
+  if (!box) return;
+  const blob = await getAsset(S.project.filmAssetId);
+  if (!blob) return;
+  const url = URL.createObjectURL(blob);
+  const name = (S.project.title || 'film').replace(/[\\/:*?"<>|]+/g, '-') + '.' + extensionFor(meta.mime || blob.type);
+  box.innerHTML = `
+    <div class="card">
+      <h2>الفيلم جاهز</h2>
+      <video class="preview" controls src="${url}"></video>
+      <p class="hint">${formatTime(meta.duration || 0)} · ${meta.width}×${meta.height} · ${formatBytes(blob.size)}</p>
+      <a class="primary" id="dlLink" download="${esc(name)}" href="${url}" style="display:block;text-align:center;text-decoration:none;margin-top:8px">نزّل الفيلم</a>
+    </div>`;
+  window.__t2f = window.__t2f || {};
+  window.__t2f.lastFilm = { blob, name, mime: meta.mime || blob.type, duration: meta.duration, width: meta.width, height: meta.height };
+}
+
+async function doExport() {
+  if (S.renderBusy) return;
+  const p = S.project;
+  S.renderBusy = true;
+  showRender();
+  $('#progWrap').hidden = false;
+  $('#progText').hidden = false;
+  const bar = $('#progBar');
+  const text = $('#progText');
+  try {
+    const res = await renderTimeline({
+      project: p,
+      quality: p.quality,
+      canvas: stageCanvas,
+      title: p.title,
+      withTitleCard: true,
+      onProgress: ({ time, total, sceneIndex }) => {
+        bar.style.width = Math.min(100, (time / total) * 100).toFixed(1) + '%';
+        text.textContent = `مشهد ${sceneIndex + 1} · ${formatTime(time)} / ${formatTime(total)}`;
+      },
+      onStatus: (s) => { text.textContent = s; },
+    });
+    const id = uid('film');
+    await putAsset(id, res.blob, { type: res.mime, duration: res.duration });
+    if (p.filmAssetId) await deleteAsset(p.filmAssetId);
+    p.filmAssetId = id;
+    p.filmMeta = { mime: res.mime, duration: res.duration, width: res.width, height: res.height, fps: res.fps };
+    p.lastSceneIndex = Math.max(0, p.scenes.length - 1);
+    await saveNow();
+    S.renderBusy = false;
+    showRender();
+    toast('الفيلم اتصدّر');
+  } catch (e) {
+    S.renderBusy = false;
+    showRender();
+    toast('التصدير وقف: ' + e.message, true);
+  }
+}
+
+// ---------- menu / sheet ----------
+
+function openSheet(html) {
+  $('#sheetInner').innerHTML = html;
+  $('#sheet').hidden = false;
+  $('#sheet').onclick = (e) => {
+    if (e.target.id === 'sheet' || e.target.hasAttribute('data-close')) closeSheet();
+  };
+  $('#sheetInner').querySelectorAll('[data-close]').forEach((b) => (b.onclick = closeSheet));
+}
+function closeSheet() {
+  $('#sheet').hidden = true;
+}
+
+async function openMenu() {
+  if (!S.project) {
+    const u = await usage();
+    openSheet(`
+      <h3>التطبيق</h3>
+      <p class="hint">كل حاجة بتشتغل في المتصفح: مفيش سيرفر ومفيش حساب.</p>
+      ${u ? `<p class="hint">المساحة المستخدمة: ${formatBytes(u.used)} من ${formatBytes(u.quota)}</p>` : ''}
+      <button class="ghost" data-close>تمام</button>
+    `);
+    return;
+  }
+  openSheet(`
+    <h3>${esc(S.project.title)}</h3>
+    <button class="menu-item" data-m="edit">تعديل السكريبت</button>
+    <button class="menu-item" data-m="chars">الشخصيات</button>
+    <button class="menu-item" data-m="space">المساحة المستخدمة</button>
+    <button class="menu-item danger" data-m="del">حذف المشروع</button>
+    <button class="menu-item" data-close>إغلاق</button>
+  `);
+  $('#sheetInner').querySelectorAll('[data-m]').forEach((b) => {
+    b.onclick = async () => {
+      const m = b.dataset.m;
+      if (m === 'edit') { closeSheet(); showScript(); }
+      if (m === 'chars') openCharacters();
+      if (m === 'space') {
+        const u = await usage();
+        openSheet(`<h3>المساحة</h3><p class="hint">${u ? formatBytes(u.used) + ' من ' + formatBytes(u.quota) : 'غير معروف'}</p><button class="ghost" data-close>تمام</button>`);
+      }
+      if (m === 'del') {
+        if (!confirm('تحذف المشروع بصوره وصوته؟')) return;
+        await deleteProject(S.project.id);
+        closeSheet();
+        showHome();
+      }
+    };
+  });
+}
+
+function openCharacters() {
+  const p = S.project;
+  const rows = (p.characters || []).map((c, i) => `
+    <div class="card" style="margin-bottom:8px;padding:10px">
+      <div class="row" style="margin-bottom:6px">
+        <strong class="grow">${esc(c.name)}</strong>
+        <span class="chip">${(Number(c.pitch) || 1).toFixed(2)}×</span>
+        <button class="ghost small" data-del="${i}">حذف</button>
+      </div>
+      <label class="field">نبرة الصوت (أقل = أعمق وأبطأ، أعلى = أحدّ)
+        <input type="range" min="0.7" max="1.35" step="0.05" value="${Number(c.pitch) || 1}" data-pitch="${i}">
+      </label>
+      <label class="field">شكلها (بيتضاف لوصف الصورة)
+        <input type="text" value="${esc(c.look || '')}" data-look="${i}" placeholder="شاب في الثامنة عشر، شعر أسود، جاكيت جينز">
+      </label>
+    </div>`).join('');
+  openSheet(`
+    <h3>الشخصيات</h3>
+    <p class="hint">كل شخصية ليها نبرة صوت مختلفة، ووصف شكلها بيتضاف لوصف الصورة.</p>
+    ${rows || '<p class="hint">مفيش شخصيات لسه.</p>'}
+    <div style="height:8px"></div>
+    <label class="field">اسم الشخصية</label>
+    <input type="text" id="charName" placeholder="أحمد">
+    <div style="height:8px"></div>
+    <label class="field">شكلها</label>
+    <input type="text" id="charLook" placeholder="شاب مصري في العشرينات، شعر أسود قصير، جاكيت جينز">
+    <div style="height:10px"></div>
+    <button class="primary" id="addChar">أضف شخصية</button>
+    <button class="ghost" data-close>إغلاق</button>
+  `);
+  $('#addChar').onclick = async () => {
+    const name = $('#charName').value.trim();
+    const look = $('#charLook').value.trim();
+    if (!name) return toast('اكتب اسم الشخصية', true);
+    p.characters = p.characters || [];
+    p.characters.push({ id: uid('c'), name, look });
+    await saveNow();
+    openCharacters();
+  };
+  $('#sheetInner').querySelectorAll('[data-del]').forEach((b) => {
+    b.onclick = async () => {
+      p.characters.splice(Number(b.dataset.del), 1);
+      await saveNow();
+      openCharacters();
+    };
+  });
+  $('#sheetInner').querySelectorAll('[data-pitch]').forEach((el) => {
+    el.oninput = () => {
+      p.characters[Number(el.dataset.pitch)].pitch = Number(el.value);
+      save();
+    };
+  });
+  $('#sheetInner').querySelectorAll('[data-look]').forEach((el) => {
+    el.oninput = () => {
+      p.characters[Number(el.dataset.look)].look = el.value;
+      save();
+    };
+  });
+}
+
+// ---------- boot ----------
+
+function boot() {
+  $('#backBtn').onclick = () => {
+    if (S.view === 'script') return showHome();
+    if (S.view === 'scenes') return showScript();
+    if (S.view === 'render') return showScenes();
+    showHome();
+  };
+  $('#menuBtn').onclick = openMenu;
+  window.__t2f = {
+    state: S,
+    showScenes, showRender, showScript, showHome,
+    store: { putAsset, getAsset, putProject, uid },
+    engine: { renderTimeline, previewScene, QUALITIES, buildBeats, drawFrame, mouthAt, blinkAt, paletteFor, playLiveFilm, stopLive },
+  };
+  showHome();
+}
+
+boot();
+
+
+</script>
+</body>
+</html>
