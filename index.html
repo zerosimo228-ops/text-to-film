@@ -680,9 +680,9 @@ function drawCharacter(ctx, W, H, opts) {
   const pal = paletteFor(character);
   const s = pal.seed;
 
-  const R = H * 0.26 * (1 + 0.045 * pushIn);
+  const R = H * 0.26 * (opts.scale || 1) * (1 + 0.045 * pushIn);
   const cx = W / 2 + (opts.xShift || 0) + Math.sin(t * 1.05 + s * 6) * R * 0.035;
-  const cy = H * 0.44 + Math.sin(t * 0.72 + s * 4) * R * 0.022 + (opts.mouthOpen || 0) * R * 0.012;
+  const cy = H * ((opts.baseY || 0.44) - 0.06) + Math.sin(t * 0.72 + s * 4) * R * 0.022 + (opts.mouthOpen || 0) * R * 0.012;
   const rot = Math.sin(t * 0.9 + s * 5) * 0.028;
 
   // ---- body ----
@@ -1163,6 +1163,136 @@ function sceneStartOf(beats, index) {
   return 0;
 }
 
+
+// ---------- flat illustrated backdrop ----------
+// One look for the whole film: the scene is drawn as flat shapes tinted by the mood of
+// the generated image, so the drawn characters and the set belong to the same picture.
+
+const _moodCache = new Map();
+
+function sceneMood(bitmap, key) {
+  if (!bitmap) return { r: 40, g: 46, b: 62 };
+  if (_moodCache.has(key)) return _moodCache.get(key);
+  let out = { r: 40, g: 46, b: 62 };
+  try {
+    const c = document.createElement('canvas');
+    c.width = 8; c.height = 8;
+    const x = c.getContext('2d');
+    x.drawImage(bitmap, 0, 0, 8, 8);
+    const d = x.getImageData(0, 0, 8, 8).data;
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+    out = { r: Math.round(r / n), g: Math.round(g / n), b: Math.round(b / n) };
+  } catch (e) {}
+  _moodCache.set(key, out);
+  return out;
+}
+
+function mix(c, target, amount) {
+  return {
+    r: Math.round(c.r + (target.r - c.r) * amount),
+    g: Math.round(c.g + (target.g - c.g) * amount),
+    b: Math.round(c.b + (target.b - c.b) * amount),
+  };
+}
+const rgb = (c, a = 1) => `rgba(${c.r},${c.g},${c.b},${a})`;
+
+function drawFlatScene(ctx, W, H, mood, p, variant) {
+  const dark = mix(mood, { r: 10, g: 12, b: 18 }, 0.5);
+  const mid = mix(mood, { r: 255, g: 245, b: 230 }, 0.16);
+  const light = mix(mood, { r: 255, g: 236, b: 196 }, 0.42);
+
+  const zoom = 1 + 0.06 * p;
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W / 2, -H / 2);
+
+  // wall
+  const wall = ctx.createLinearGradient(0, 0, 0, H);
+  wall.addColorStop(0, rgb(mix(dark, mid, 0.35)));
+  wall.addColorStop(0.62, rgb(mix(dark, mid, 0.12)));
+  wall.addColorStop(1, rgb(dark));
+  ctx.fillStyle = wall;
+  ctx.fillRect(-W * 0.1, -H * 0.1, W * 1.2, H * 1.2);
+
+  // floor
+  const floorY = H * 0.66;
+  ctx.fillStyle = rgb(mix(dark, { r: 0, g: 0, b: 0 }, 0.35));
+  ctx.beginPath();
+  ctx.moveTo(-W * 0.1, H * 1.1);
+  ctx.lineTo(W * 1.1, H * 1.1);
+  ctx.lineTo(W * 0.86, floorY);
+  ctx.lineTo(W * 0.14, floorY);
+  ctx.closePath();
+  ctx.fill();
+
+  // floor light pool
+  const pool = ctx.createRadialGradient(W * 0.5, floorY + H * 0.06, 4, W * 0.5, floorY + H * 0.06, W * 0.42);
+  pool.addColorStop(0, rgb(light, 0.28));
+  pool.addColorStop(1, rgb(light, 0));
+  ctx.fillStyle = pool;
+  ctx.fillRect(0, floorY - H * 0.05, W, H * 0.4);
+
+  // a door or a window, depending on the scene
+  if (variant % 2 === 0) {
+    const dw = W * 0.16, dh = H * 0.4;
+    const dx = W * (variant % 3 === 0 ? 0.24 : 0.6), dy = floorY - dh;
+    ctx.fillStyle = rgb(mix(dark, mid, 0.26));
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(dx, dy, dw, dh, W * 0.006); else ctx.rect(dx, dy, dw, dh);
+    ctx.fill();
+    ctx.strokeStyle = rgb(light, 0.28);
+    ctx.lineWidth = Math.max(1.5, W * 0.0016);
+    ctx.stroke();
+    ctx.fillStyle = rgb(light, 0.5);
+    ctx.beginPath();
+    ctx.arc(dx + dw * 0.82, dy + dh * 0.52, W * 0.006, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    const ww = W * 0.22, wh = H * 0.3;
+    const wx = W * 0.18, wy = H * 0.14;
+    ctx.fillStyle = rgb(light, 0.22);
+    ctx.fillRect(wx, wy, ww, wh);
+    ctx.strokeStyle = rgb(light, 0.45);
+    ctx.lineWidth = Math.max(1.5, W * 0.0018);
+    ctx.strokeRect(wx, wy, ww, wh);
+    ctx.beginPath();
+    ctx.moveTo(wx + ww / 2, wy);
+    ctx.lineTo(wx + ww / 2, wy + wh);
+    ctx.moveTo(wx, wy + wh / 2);
+    ctx.lineTo(wx + ww, wy + wh / 2);
+    ctx.stroke();
+  }
+
+  // hanging lamp and its glow
+  const lx = W * (variant % 2 === 0 ? 0.76 : 0.66), ly = H * 0.13;
+  const glow = ctx.createRadialGradient(lx, ly, 2, lx, ly, W * 0.3);
+  glow.addColorStop(0, rgb(light, 0.34));
+  glow.addColorStop(1, rgb(light, 0));
+  ctx.fillStyle = glow;
+  ctx.fillRect(lx - W * 0.3, ly - W * 0.3, W * 0.6, W * 0.6);
+  ctx.fillStyle = rgb(light, 0.9);
+  ctx.beginPath();
+  ctx.ellipse(lx, ly, W * 0.014, H * 0.012, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = rgb(dark, 0.6);
+  ctx.lineWidth = Math.max(1, W * 0.0012);
+  ctx.beginPath();
+  ctx.moveTo(lx, 0);
+  ctx.lineTo(lx, ly - H * 0.012);
+  ctx.stroke();
+
+  ctx.restore();
+
+  // vignette
+  const vig = ctx.createRadialGradient(W / 2, H * 0.5, H * 0.3, W / 2, H * 0.5, H * 0.95);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.5)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
+}
+
 // ---------- drawing ----------
 
 function wrapLines(ctx, text, maxWidth, maxLines) {
@@ -1312,14 +1442,9 @@ function drawFrame(ctx, q, beats, t, total, title, titleDur) {
   const b = beatAt(beats, t);
   if (!b) return;
   const sceneP = Math.min(1, Math.max(0, (t - b.sceneStart) / b.sceneDur));
-  if (b.bitmap) drawImageCover(ctx, b.bitmap, W, H, sceneP);
-  else drawPlaceholder(ctx, W, H, b.text);
+  const mood = sceneMood(b.bitmap, 'm' + b.sceneIndex);
+  drawFlatScene(ctx, W, H, mood, sceneP, b.sceneIndex);
 
-  const sceneP2 = Math.min(1, Math.max(0, (t - b.sceneStart) / b.sceneDur));
-  if (b.char) {
-    ctx.fillStyle = 'rgba(4,6,10,0.58)';
-    ctx.fillRect(0, 0, W, H);
-  }
 
   const g = ctx.createLinearGradient(0, H * 0.45, 0, H);
   g.addColorStop(0, 'rgba(0,0,0,0)');
@@ -1331,16 +1456,18 @@ function drawFrame(ctx, q, beats, t, total, title, titleDur) {
     const audioPos = Math.max(0, t - b.start) * (b.rate || 1);
     const m = mouthAt(b, audioPos);
     const pal = paletteFor(b.char);
-    const xShift = ((b.slot || 0) - ((b.slots || 1) - 1) / 2) * W * 0.3;
+    const xShift = ((b.slot || 0) - ((b.slots || 1) - 1) / 2) * W * 0.36;
     drawCharacter(ctx, W, H, {
       character: b.char,
       xShift,
+      scale: 0.52,
+      baseY: 0.62,
       t,
       lineTime: audioPos,
       mouthOpen: m.open,
       mouthRound: m.round,
       blink: blinkAt(t, pal.seed),
-      pushIn: sceneP2,
+      pushIn: sceneP,
       mood: Math.min(1, m.open * 1.4),
     });
   }
