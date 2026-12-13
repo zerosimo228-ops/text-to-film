@@ -2411,6 +2411,7 @@ function showRender() {
       ${noAud ? `<p class="hint" style="color:var(--warn)">فيه ${noAud} مشهد بدون صوت.</p>` : ''}
     </div>
     <div id="stageWrap"></div>
+    <p class="hint" style="margin:0">الصوت السريع أساسي. لو سجّلت صوتك لكل سطر، الفيلم هيطلع أحسن.</p>
     <button class="primary" id="startBtn" ${S.renderBusy ? 'disabled' : ''}>${S.renderBusy ? 'بيتصدّر...' : 'ابدأ التصدير'}</button>
     <div class="progress" id="progWrap" hidden><i id="progBar"></i></div>
     <p class="hint" id="progText" hidden></p>
@@ -2517,6 +2518,7 @@ async function openMenu() {
     <button class="menu-item" data-m="space">المساحة المستخدمة</button>
     <button class="menu-item danger" data-m="del">حذف المشروع</button>
     <button class="menu-item" data-close>إغلاق</button>
+    <p class="hint" style="margin-top:10px">الصوت السريع بيستخدم eSpeak-NG، رخصة GPL-3.0، بيشتغل جوه المتصفح.</p>
   `);
   $('#sheetInner').querySelectorAll('[data-m]').forEach((b) => {
     b.onclick = async () => {
